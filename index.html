@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kept</title>
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <style>
-:root{--bg:#fff;--soft:#f3f1ec;--ink:#161a18;--mute:#767d79;--line:#e8e5de;--acc:#1f7a57;--on:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#0e100f;--soft:#1b1f1c;--ink:#f0f2f0;--mute:#939b96;--line:#282d2a;--acc:#5fd3a2;--on:#07140e}}
+:root{--bg:#fff;--soft:#f2f4f2;--ink:#0b0f0c;--mute:#6c756f;--line:#e4e8e5;--acc:#15803d;--on:#fff;--gold:#9a6b00}
+:root[data-theme=dark]{--bg:#000;--soft:#0f1211;--ink:#fff;--mute:#8f9893;--line:#1c211e;--acc:#22c55e;--on:#00140a;--gold:#e8b84b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--soft:#0f1211;--ink:#fff;--mute:#8f9893;--line:#1c211e;--acc:#22c55e;--on:#00140a;--gold:#e8b84b}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
 #app{max-width:480px;margin:auto;padding:0 0 80px}
@@ -24,7 +26,7 @@ button{font:600 14px system-ui;cursor:pointer;color:inherit;background:none;bord
 svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--bg);border-top:1px solid var(--line);padding:7px 0 calc(7px + env(safe-area-inset-bottom));z-index:3}
 nav button{flex:1;max-width:96px;display:flex;justify-content:center;color:var(--mute)}
-nav button.on{color:var(--ink)}
+nav button.on{color:var(--acc)}
 .av{width:36px;height:36px;border-radius:50%;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden;flex:none;object-fit:cover}
 .av.big{width:84px;height:84px;font-size:30px}
 .stories{display:flex;gap:12px;overflow-x:auto;padding:34px 14px 10px;border-bottom:1px solid var(--line)}
@@ -72,11 +74,18 @@ header,nav{background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filt
 .song{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:30px;padding:6px 12px;margin:8px 0;font-size:13px}
 .song a{color:var(--acc);font-weight:600;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.quote{font:italic 18px Georgia,serif;text-align:center;padding:18px 10px}
+.kept{color:var(--gold);font-weight:700}
+.line{border-left:2px solid var(--gold);margin:6px 0 6px 6px;padding-left:14px}
+.line .card{position:relative}.line .card::before{content:"✓";position:absolute;left:-24px;top:14px;width:18px;height:18px;border-radius:50%;background:var(--gold);color:#000;font:700 11px/18px system-ui;text-align:center}
+.hold{position:relative;overflow:hidden;width:100%;border:2px solid var(--gold);border-radius:40px;padding:18px;margin:16px 0;font-size:16px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.hold i{position:absolute;inset:0;width:0;background:var(--gold);opacity:.4}.hold.on i{width:100%;transition:width 1.6s linear}
+.reveal{opacity:0;animation:fade .9s ease forwards}
 </style>
 </head>
 <body>
 <div id="msg" role="status"></div>
-<div id="app">Loading…</div>
+<div id="app"><div class="pad"><h1>Kept</h1><p>Kept is a social app for goals. Write a goal privately, do it, and only then share it with friends.</p><p><a href="privacy.html" style="color:var(--acc)">Privacy policy and community rules</a></p><p class="mute">Loading…</p></div></div>
 <div id="sheet"><div id="box"></div></div>
 <nav id="nav" hidden></nav>
 <script>
@@ -111,6 +120,7 @@ const icon = {
  home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>', search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
  plus:'<rect x="3" y="3" width="18" height="18" rx="6"/><path d="M12 8v8M8 12h8"/>', chat:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-9 15-9 16 0"/>', heart:'<path d="M12 20S3 14 3 8.500A4.500 4.500 0 0112 6a4.500 4.500 0 019 2.500C21 14 12 20 12 20z"/>',
+ book:'<path d="M5 4h13v16H7a2 2 0 01-2-2zM5 18a2 2 0 012-2h11"/>',
  bell:'<path d="M6 9a6 6 0 0112 0c0 6 2 8 2 8H4s2-2 2-8M10 21h4"/>',
  note:'<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/>', camera:'<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>'
 };
@@ -130,6 +140,13 @@ let storyTimer;
 const close = () => {clearTimeout(storyTimer);stopSong();$("sheet").style.display="none";};
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")close();});
 const ask = (text,yes,fn) => sheet(`<p>${text}</p>${btn(yes,async()=>{close();await fn();},"btn wide")}`);
+
+function setTheme(t){try{localStorage.setItem("theme",t);}catch(e){} t==="system"?delete document.documentElement.dataset.theme:document.documentElement.dataset.theme=t;}
+const theme=()=>{try{return localStorage.getItem("theme")||"system";}catch(e){return "system";}};
+setTheme(theme());
+const QUOTES=["Said quietly. Done for real.","Your future self is taking notes.","No announcements. Just proof.","Small promises count.","Kept, not claimed.","Write it softly. Keep it loudly.","One promise at a time.","Nobody has to clap for you to begin."];
+const quote=QUOTES[Math.floor(Math.random()*QUOTES.length)];
+const PROMPTS=[["A skill I want to learn","Learning","I will learn "],["A place I want to visit","Travel","I will visit "],["A habit I want to drop","Self","I will stop "]];
 
 /* ---------- photos: opens the gallery or camera on phones ---------- */
 let picked=[];
@@ -152,11 +169,16 @@ document.addEventListener("change",e=>{const i=e.target;if(i.type!=="file")retur
 /* ---------- songs: 30-second previews from Apple's free search ---------- */
 let song="";
 const apple = u => {try{const h=new URL(u).hostname;return /(^|\.)(apple\.com|mzstatic\.com)$/.test(h)&&u.startsWith("https://");}catch(e){return false;}};
-function findSongs(term){
+async function findSongs(term){
+  if(!term)throw new Error("Type a song name first");
+  try{const d=await api.songs(term);if(d)return d.filter(r=>r.previewUrl);}catch(e){console.warn(e);}
+  return direct(term);
+}
+function direct(term){
   return new Promise((ok,fail)=>{
     const cb="songs"+Date.now(), s=document.createElement("script");
     const done=()=>{clearTimeout(t);s.remove();delete window[cb];};
-    const bad=()=>{done();fail(new Error("Song search isn't reachable here. It needs the app on its own web link."));};
+    const bad=()=>{done();fail(new Error("Couldn't find songs just now. Please try again."));};
     const t=setTimeout(bad,8000);
     window[cb]=d=>{done();ok(d.results.filter(r=>r.previewUrl));};
     s.onerror=bad;
@@ -167,7 +189,8 @@ function findSongs(term){
 function songPicker(){
   song="";
   return `<div class="row"><input id="sq" placeholder="Search a song (optional)">${btn("Find",async()=>{
-    const list=await findSongs($("sq").value.trim());
+    $("songs").innerHTML=`<p class="mute">Searching…</p>`;
+    let list;try{list=await findSongs($("sq").value.trim());}catch(e){$("songs").innerHTML=`<p class="mute">${esc(e.message)} Tap Find to retry.</p>`;return;}
     $("songs").innerHTML=list.map(r=>{
       const name=r.trackName+" · "+r.artistName;
       const value=r.trackViewUrl.split("#")[0]+"#kept="+encodeURIComponent(JSON.stringify([r.previewUrl,name]));
@@ -209,8 +232,9 @@ function practice(){
     async add(t,row){const r={id:id(),user_id:"me",created_at:new Date().toISOString(),...row};if(t==="messages")r.sender="me";if(t==="friendships")Object.assign(r,{requester:"me",status:"pending"});if(t==="blocks"){r.blocker="me";db.friendships=db.friendships.filter(f=>![f.requester,f.addressee].includes(r.blocked));}db[t].push(r);if(t==="profiles")db.me=r.id;save();},
     async set(t,m,patch){db[t].filter(r=>hit(r,m)).forEach(r=>Object.assign(r,patch));save();},
     async del(t,m){db[t]=db[t].filter(r=>!hit(r,m));save();},
-    async complete(g,story,photos,music,visibility){db.posts.push({id:id(),user_id:"me",goal_id:g.id,title:g.title,category:g.category,written_at:g.created_at,done_at:new Date().toISOString(),story,photos,music,visibility});save();},
+    async complete(g,story,photos,music,visibility){db.posts.push({id:id(),user_id:"me",goal_id:g.id,title:g.title,category:g.category,written_at:g.created_at,done_at:g.kept_at||new Date().toISOString(),story,photos,music,visibility});const mine=db.goals.find(x=>x.id===g.id);if(mine&&!mine.kept_at)mine.kept_at=new Date().toISOString();save();},
     async sealed(){return db.friendships.some(f=>f.status==="accepted")?[{user_id:"asha",created_at:ago(15)}]:[];},
+    async songs(){return null;},
     async upload(blob){return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob);});},
     async url(p){return p;}, async unfile(){},
     async signOut(){db.profiles=db.profiles.filter(p=>p.id!=="me");save();},
@@ -236,6 +260,7 @@ function live(){
     async del(t,m){ok(await sb.from(t).delete().match(m));},
     async complete(g,story,photos,music,visibility){ok(await sb.rpc("complete_goal",{p_goal:g.id,p_story:story,p_photos:photos,p_music:music,p_visibility:visibility}));},
     async sealed(){return ok(await sb.rpc("friend_sealed"));},
+    async songs(q){return ok(await sb.rpc("search_songs",{q}));},
     async upload(blob){const p=my+"/"+crypto.randomUUID();ok(await sb.storage.from("photos").upload(p,blob,{contentType:"image/jpeg"}));return p;},
     async url(p){const c=urls.get(p);if(c&&c.until>Date.now())return c.u;const u=ok(await sb.storage.from("photos").createSignedUrl(p,3600)).signedUrl;urls.set(p,{u,until:Date.now()+3e6});return u;},
     async unfile(paths){if(paths.length)ok(await sb.storage.from("photos").remove(paths));},
@@ -245,7 +270,7 @@ function live(){
 }
 
 /* ---------- app state ---------- */
-let api, my, me, S={}, tab="home", chatWith=null, year="All", timer, loadedAt=0, lastTab="";
+let api, my, me, S={}, tab="vault", chatWith=null, year="All", timer, loadedAt=0, lastTab="";
 const seen = k => {try{return +localStorage.getItem("seen:"+my+":"+k)||0;}catch(e){return 0;}};
 const mark = k => {try{localStorage.setItem("seen:"+my+":"+k,Date.now());}catch(e){}};
 const go = (t,extra) => async()=>{tab=t;chatWith=extra||null;close();await render(Date.now()-loadedAt<30000);if(t!=="chat")scrollTo(0,0);};
@@ -289,7 +314,7 @@ async function render(cached){
   $("app").innerHTML=(LIVE?"":`<div class="mute pad">Practice mode: sample people, saved only on this device, no 7-day wait.</div>`)+`<div class="${tab===lastTab?"":"fade"}">${html}</div>`;
   lastTab=tab;
   $("nav").hidden=false;
-  $("nav").innerHTML=[["home","home","Home"],["explore","search","Search"],["create","plus","Create"],["inbox","chat","Messages"],["profile","user","Profile"]]
+  $("nav").innerHTML=[["vault","book","Journal"],["home","home","Feed"],["create","plus","Create"],["inbox","chat","Messages"],["profile","user","Profile"]]
     .map(([t,i,l])=>btn(t==="inbox"&&S.friends.some(unread)?`<span class="dot">${svg(i)}</span>`:svg(i),go(t),tab===t?"on":"",l)).join("");
   // live app: check for new things every 20 seconds
   if(LIVE&&tab!=="chat")timer=setInterval(()=>run(async()=>{if(document.hidden||$("sheet").style.display==="flex"||document.activeElement?.tagName==="INPUT")return;const sig=()=>events().length+":"+S.messages.length+":"+S.posts.length;const before=sig();await load();if(sig()!==before)await render(true);}),20000);
@@ -303,7 +328,7 @@ async function signIn(){
     <input id="email" type="email" placeholder="Email" autocomplete="email"><input id="pass" type="password" placeholder="Password (6+ characters)">
     ${btn("Sign in",enter("signIn"),"btn wide")}${btn("Create account",enter("signUp"),"btn alt wide")}
     ${google?btn("Continue with Google",()=>api.google(),"btn alt wide"):""}
-    ${btn("Forgot password?",async()=>{const e=$("email").value.trim();if(!e)return toast("Type your email first");await api.reset(e);toast("Check your email");})}</div>`;
+    ${btn("Forgot password?",async()=>{const e=$("email").value.trim();if(!e)return toast("Type your email first");await api.reset(e);toast("Check your email");})}<p>Kept is a social app for goals. Write a goal privately, do it, and only then share it with friends.</p><p><a href="privacy.html" style="color:var(--acc)">Privacy policy and community rules</a></p></div>`;
 }
 function welcome(){
   $("app").innerHTML=`<div class="pad"><h1>Welcome to Kept</h1><p>1. Write a goal. Only you can read it.<br>2. Work on it.<br>3. When it's done, post it.</p>
@@ -336,14 +361,18 @@ function addNote(){
   sheet(`<h2>Leave a note</h2><p class="mute">A short thought above your picture, for friends, for 24 hours.</p><input id="nt" maxlength="60" placeholder="What's on your mind?">
     ${btn("Share",async()=>{const t=$("nt").value.trim();if(!t)return;await api.del("notes",{user_id:my});await api.add("notes",{body:t});close();await render();},"btn wide")}`);
 }
+function preview(value){try{const u=JSON.parse(decodeURIComponent(value.split("#kept=")[1]))[0];return apple(u)?u:"";}catch(e){return "";}}
 async function view(list,i){
-  const s=list[i], p=who(s.user_id);
+  const s=list[i], p=who(s.user_id), tune=preview(s.music||""), secs=tune?15:8;
+  // start during the tap, so phones allow the sound
+  if(tune&&audio){audio.src=tune;audio.play()?.catch(()=>{});}
   const src=await api.url(s.photo);
-  sheet(`<div class="bar"><i></i></div><b>@${esc(p.username)}</b><img class="full" src="${esc(src)}" alt="Story"><p>${esc(s.caption)}</p>${songRow(s.music)}
+  sheet(`<div class="bar"><i style="animation-duration:${secs}s"></i></div><b>@${esc(p.username)}</b><img class="full" src="${esc(src)}" alt="Story"><p>${esc(s.caption)}</p>${songRow(s.music)}
     ${i+1<list.length?btn("Next",()=>view(list,i+1),"btn"):""}
     ${s.user_id===my?btn("Add another",addStory,"btn alt")+btn("Delete",async()=>{await api.del("stories",{id:s.id});await api.unfile([s.photo]);close();await render();},"btn alt")
       :btn("Reply",go("chat",s.user_id),"btn")+report(s.user_id,"story "+s.id)}`);
-  storyTimer=setTimeout(()=>{if(audio&&!audio.paused)return;i+1<list.length?run(()=>view(list,i+1)):close();},8000);
+  if(tune&&audio){audio.onended=stopSong;audio.play()?.then(()=>{const b=$("box").querySelector("[data-song]");if(b)b.textContent="❚❚";}).catch(()=>{});}
+  storyTimer=setTimeout(()=>{i+1<list.length?run(()=>view(list,i+1)):close();},secs*1000);
 }
 const report = (user,what) => btn("Report",async()=>{await api.add("reports",{target_user:user,what});toast("Reported. Thank you.");},"btn alt");
 
@@ -363,7 +392,7 @@ async function card(p){
   let pics="";for(const x of p.photos||[])pics+=`<img loading="lazy" src="${esc(await api.url(x))}" alt="Proof photo">`;
   const menu=()=>sheet(own?btn("Delete post",()=>ask("Delete this post?","Delete",async()=>{await api.del("posts",{id:p.id});await api.unfile(p.photos||[]);await render();}),"btn wide")
     :report(p.user_id,"post "+p.id)+btn("Block @"+esc(u.username),()=>ask("Block this person?","Block",async()=>{await api.add("blocks",{blocked:p.user_id});await render();}),"btn alt"));
-  return `<article class="post" data-post="${esc(p.id)}"><div class="row">${await avatar(u)}<div class="grow"><b>${esc(u.username)}</b><div class="mute">${esc(p.category)}</div></div>${btn("•••",menu,"","Post options")}</div>
+  return `<article class="post" data-post="${esc(p.id)}"><div class="row">${await avatar(u)}<div class="grow">${btn(esc(u.username),()=>own?go("profile")():person_page(p.user_id))}<div class="mute">${esc(p.category)}</div></div>${btn("•••",menu,"","Post options")}</div>
     ${pics?`<div class="photos">${pics}</div>`:`<div class="hero">${esc(p.title)}</div>`}
     <div class="row">${btn(svg("heart"),()=>inspire(p.id),liked?"liked":"","Inspired me").replace("<button",`<button data-like="${esc(p.id)}"`)}
       ${S.friends.includes(p.user_id)?btn(svg("chat"),go("chat",p.user_id),"","Message"):""}<span class="mute" data-count="${esc(p.id)}">${own?likes.length+" inspired":liked?"Inspired you":""}</span></div>
@@ -374,9 +403,9 @@ async function card(p){
 async function cards(list){let h="";for(const p of list)h+=await card(p);return h;}
 async function home(){
   const sealed=await api.sealed();
-  return head("Kept",btn(news()?`<span class="dot">${svg("bell")}</span>`:svg("bell"),go("activity"),"","Activity")+btn(svg("note"),go("drafts"),"","Drafts"))+await bubbles()
+  return head("Feed",btn(svg("search"),go("explore"),"","Search")+btn(news()?`<span class="dot">${svg("bell")}</span>`:svg("bell"),go("activity"),"","Activity")+btn(svg("note"),go("drafts"),"","Drafts"))+await bubbles()
     +`<div class="pad">${sealed.slice(0,3).map(s=>`<div class="card mute">🔒 @${esc(who(s.user_id).username)} sealed a goal on ${day(s.created_at)}</div>`).join("")}</div>`
-    +(await cards(S.posts.filter(p=>mine().includes(p.user_id)))||`<p class="mute pad">Add friends from Search to fill your feed.</p>`);
+    +(await cards(S.posts.filter(p=>mine().includes(p.user_id)))||`<p class="mute pad">Only kept promises show up here. Add friends with the search icon.</p>`);
 }
 
 /* ---------- search and friends ---------- */
@@ -395,7 +424,7 @@ async function explore(){
   const asked=others.filter(p=>S.friendships.some(f=>f.status==="pending"&&f.requester===p.id));
   let reqs="";for(const p of asked)reqs+=await person(p);
   const search=async()=>{const q=$("q").value.trim().toLowerCase();let h="";for(const p of others.filter(p=>q&&p.username.includes(q)).slice(0,15))h+=await person(p);$("found").innerHTML=h||`<p class="mute">No one found.</p>`;};
-  return head("Search")+`<div class="pad"><input id="q" placeholder="Search a username">${btn("Search",search,"btn")}<div id="found"></div>
+  return head("Search",btn("Back",go("home")))+`<div class="pad"><input id="q" placeholder="Search a username">${btn("Search",search,"btn")}<div id="found"></div>
     ${reqs?"<h2>Friend requests</h2>"+reqs:""}<h2>Discover</h2></div>`+(await cards(S.posts.filter(p=>p.visibility==="public"&&p.user_id!==my))||`<p class="mute pad">Nothing public yet.</p>`);
 }
 
@@ -403,39 +432,74 @@ async function explore(){
 async function create(){
   return head("Create")+`<div class="pad">
     ${btn("<b>🎯 New goal</b><div class='mute'>Seal it now, post it when done</div>",()=>newGoal("Self"),"card tap")}
-    ${btn("<b>✅ Post a completed goal</b><div class='mute'>Choose it from your Vault</div>",go("vault"),"card tap")}
+    ${btn("<b>✅ Mark a goal kept</b><div class='mute'>Open your journal</div>",go("vault"),"card tap")}
     ${btn("<b>📝 Draft</b><div class='mute'>A private notebook for rough ideas</div>",go("drafts"),"card tap")}
     ${btn("<b>📷 Story</b><div class='mute'>Friends only, 24 hours</div>",addStory,"card tap")}
-    <h2>How it works</h2><div class="card">1. Write a goal that you can clearly finish.<br>2. You have 24 hours to edit it, then it is sealed.<br>3. After at least 7 days, when you've done it, tap “I did it”.<br>4. Add up to 3 photos, how it felt and a song link.</div></div>`;
+    <h2>How it works</h2><div class="card">1. Write a goal that you can clearly finish.<br>2. You have 24 hours to edit it, then it is sealed.<br>3. Done it? Tap “I did it” and hold to unseal. It stays private.<br>4. A goal that is at least 7 days old can be shared, with photos and a song.</div></div>`;
 }
 function newGoal(cat,text=""){
   const c=CATS[cat];
   sheet(`<h2>New goal</h2><div class="chips">${Object.keys(CATS).map(k=>btn(k,()=>newGoal(k,$("gt").value),k===cat?"on":"")).join("")}</div>
     <p class="mute">${c.tip}</p><textarea id="gt" maxlength="200" placeholder="I will…">${esc(text)}</textarea>
     <div class="mute">Ideas (tap one)</div>${c.ideas.map(i=>btn(esc(i),()=>{$("gt").value=i;},"badge")).join("")}
-    <select id="gy">${[0,1,2,3].map(i=>`<option>${YEAR+i}</option>`).join("")}</select>
-    ${btn("Seal it",async()=>{const t=$("gt").value.trim();if(t.length<3)return toast("Write a little more");await api.add("goals",{title:t,category:cat,target_year:+$("gy").value});await go("vault")();},"btn wide")}`);
+    <textarea id="gw" maxlength="500" placeholder="Why this matters to me (only you see this)"></textarea>
+    <select id="gy">${[0,1,2,3].map(i=>`<option ${i===(new Date().getMonth()===11?1:0)?"selected":""}>${YEAR+i}</option>`).join("")}</select>
+    ${btn("Seal it",async()=>{const t=$("gt").value.trim();if(t.length<3)return toast("Write a little more");await api.add("goals",{title:t,category:cat,target_year:+$("gy").value,why:$("gw").value.trim()});await go("vault")();},"btn wide")}`);
 }
 async function vault(){
   const [goals,checks]=await Promise.all([api.list("goals"),api.list("checkins")]);
   const posted=S.posts.filter(p=>p.user_id===my).map(p=>p.goal_id);
-  const old=goals.find(g=>!posted.includes(g.id)&&[182,365].includes(days(g.created_at,new Date())));
-  let h=head("Vault",btn("+ Goal",()=>newGoal("Self"),"btn"))+`<div class="pad"><p class="mute">Other users can't read your goals. Friends only see that one is sealed.</p>
-    ${me.affirmation?`<div class="card">✨ ${esc(me.affirmation)}</div>`:""}${old?`<div class="card">🕰️ ${span(days(old.created_at,new Date()))} ago you wrote: <b>${esc(old.title)}</b></div>`:""}`;
+  const old=goals.find(g=>!g.kept_at&&[182,365].includes(days(g.created_at,new Date())));
+  let h=head("Kept",btn(news()?`<span class="dot">${svg("bell")}</span>`:svg("bell"),go("activity"),"","Activity")+btn(svg("note"),go("drafts"),"","Drafts"))
+    +`<div class="pad"><div class="quote">“${esc(quote)}”</div>
+    <input id="want" maxlength="200" placeholder="What future do you want?">
+    <div class="chips">${PROMPTS.map(([label,cat,start])=>btn(label,()=>newGoal(cat,start),"")).join("")}</div>
+    ${btn("Write it down",()=>newGoal("Self",$("want").value.trim()),"btn wide")}
+    ${me.affirmation?`<div class="card">✨ ${esc(me.affirmation)}</div>`:""}${old?`<div class="card">🕰️ ${span(days(old.created_at,new Date()))} ago you wrote: <b>${esc(old.title)}</b></div>`:""}
+    <h2>Your promises</h2><p class="mute">Other users can't read these. Friends only see that one is sealed.</p>`;
   for(const g of goals){
-    const done=posted.includes(g.id), gone=g.status==="let_go", age=days(g.created_at,new Date()), editable=Date.now()-new Date(g.created_at)<864e5;
+    const shared=posted.includes(g.id), kept=g.kept_at, gone=g.status==="let_go", age=days(g.created_at,new Date()), editable=Date.now()-new Date(g.created_at)<864e5;
     const log=checks.filter(c=>c.goal_id===g.id), quiet=days(log[0]?.created_at||g.created_at,new Date())>=30;
-    h+=`<div class="card"><b>${esc(g.title)}</b><div class="mute">${esc(g.category)} · ${g.target_year} · written ${day(g.created_at)} · ${done?"Completed ✓":gone?"Let go":editable?"Editable for 24h":"Sealed 🔒"}</div>
+    h+=`<div class="card"><b>${esc(g.title)}</b><div class="mute">${esc(g.category)} · ${g.target_year} · written ${day(g.created_at)}${kept?"":gone?" · Let go":editable?" · Editable for 24h":" · Sealed 🔒"}</div>
+      ${kept?`<div class="kept">✓ Kept ${day(kept)}${shared?" · Shared":" · Only you"}</div>`:""}
       ${log.map(c=>`<div class="mute">• ${day(c.created_at)}: ${esc(c.body)}</div>`).join("")}
-      ${done||gone?"":(quiet?`<div class="mute">How is it going? Add a check-in.</div>`:"")+((!LIVE||age>=7)?btn("I did it",()=>complete(g),"btn"):`<div class="mute">Can be completed in ${7-age} day(s)</div>`)
+      ${kept&&!shared?shareButton(g):""}
+      ${kept||gone?"":(quiet?`<div class="mute">How is it going? Add a check-in.</div>`:"")+btn("I did it",()=>unseal(g),"btn")
         +btn("Check in",()=>sheet(`<h2>Private check-in</h2><textarea id="ci" maxlength="500" placeholder="Progress, a setback, a feeling"></textarea>${btn("Save",async()=>{const t=$("ci").value.trim();if(!t)return;await api.add("checkins",{goal_id:g.id,body:t});close();await render();},"btn wide")}`),"btn alt")
         +btn("Let it go",async()=>{await api.set("goals",{id:g.id},{status:"let_go"});await render();})}
       ${gone?btn("Try again",async()=>{await api.set("goals",{id:g.id},{status:"active"});await render();},"btn alt"):""}
-      ${editable&&!done?btn("Edit",()=>sheet(`<h2>Edit goal</h2><textarea id="eg" maxlength="200">${esc(g.title)}</textarea>${btn("Save",async()=>{const t=$("eg").value.trim();if(t.length<3)return;await api.set("goals",{id:g.id},{title:t});close();await render();},"btn wide")}`)):""}
+      ${editable&&!kept?btn("Edit",()=>sheet(`<h2>Edit goal</h2><textarea id="eg" maxlength="200">${esc(g.title)}</textarea>${btn("Save",async()=>{const t=$("eg").value.trim();if(t.length<3)return;await api.set("goals",{id:g.id},{title:t});close();await render();},"btn wide")}`)):""}
       ${btn("Delete",()=>ask("Delete this goal and its post?","Delete",async()=>{const p=S.posts.find(p=>p.goal_id===g.id);if(p){await api.del("posts",{id:p.id});await api.unfile(p.photos||[]);}await api.del("goals",{id:g.id});await render();}))}</div>`;
   }
-  return h+(goals.length?"":`<p class="mute">No goals yet.</p>`)+`</div>`;
+  return h+(goals.length?"":`<p class="mute">Your journal is empty. Start with one small promise.</p>`)+`</div>`;
 }
+const wait7 = g => LIVE ? Math.max(0,7-days(g.created_at,new Date())) : 0;
+const shareButton = g => wait7(g) ? `<div class="mute">You can share this in ${wait7(g)} day(s)</div>` : btn("Share with friends",()=>complete(g),"btn alt");
+
+/* hold to unseal */
+function unseal(g){
+  sheet(`<div style="text-align:center"><h2>Did you really keep it?</h2><div class="card"><b>${esc(g.title)}</b></div>
+    <button class="hold" id="hold"><i></i><span style="position:relative">Hold to unseal</span></button><p class="mute">Only you will see this unless you choose to share.</p></div>`);
+  const b=$("hold");let t;
+  const start=e=>{e.preventDefault?.();if(t)return;b.classList.add("on");t=setTimeout(()=>run(()=>opened(g)),1600);};
+  const stop=()=>{clearTimeout(t);t=null;b.classList.remove("on");};
+  b.addEventListener("pointerdown",start);["pointerup","pointerleave","pointercancel","blur","keyup"].forEach(n=>b.addEventListener(n,stop));
+  b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")start(e);});
+  b.addEventListener("contextmenu",e=>e.preventDefault());
+}
+async function opened(g){
+  if($("sheet").style.display==="none")return;
+  await api.set("goals",{id:g.id},{kept_at:new Date().toISOString()});
+  try{navigator.vibrate?.([30,60,90]);}catch(e){}
+  const done={...g,kept_at:new Date().toISOString()};
+  await render();
+  sheet(`<div style="text-align:center"><h2 class="kept reveal">✓ Kept</h2><div class="quote reveal" style="animation-delay:.3s">${esc(g.title)}</div>
+    <p class="reveal" style="animation-delay:.8s">You promised on <b>${day(g.created_at)}</b></p>
+    <p class="reveal" style="animation-delay:1.5s">You kept it on <b class="kept">${day(done.kept_at)}</b> · ${span(days(g.created_at,done.kept_at))}</p>
+    ${g.why?`<div class="card reveal" style="animation-delay:2.3s"><div class="mute">What you wrote then</div>${esc(g.why)}</div>`:""}
+    <div class="reveal" style="animation-delay:3s">${shareButton(done)}</div></div>`);
+}
+
 function complete(g){
   sheet(`<h2>You did it 🎉</h2><div class="card"><b>${esc(g.title)}</b><div class="mute">Written ${day(g.created_at)}</div></div>
     ${picker("Add proof photos",3)}<textarea id="st" maxlength="1000" placeholder="How did it feel? What helped?"></textarea>
@@ -478,16 +542,31 @@ async function chat(){
 }
 
 /* ---------- profile ---------- */
+const entry = (title,from,to,extra) => `<div class="card"><div class="mute">Promised ${day(from)} → <span class="kept">Kept ${day(to)}</span></div><b>${esc(title)}</b><div class="mute">${span(days(from,to))}</div>${extra}</div>`;
+async function timeline(items){
+  let h="",last;
+  for(const x of items){const y=new Date(x.to).getFullYear();if(y!==last){h+=`${last?"</div>":""}<h2>${y}</h2><div class="line">`;last=y;}
+    const pic=x.post?.photos?.[0]?`<img class="full" style="width:100%;border-radius:10px" loading="lazy" src="${esc(await api.url(x.post.photos[0]))}" alt="">`:"";
+    h+=entry(x.title,x.from,x.to,pic+(x.post?btn("Open",async()=>sheet(await card(x.post)),"btn alt"):x.goal?`<div class="mute">Only you</div>${shareButton(x.goal)}`:""));}
+  return h+(last?"</div>":"");
+}
 async function profile(){
-  const all=S.posts.filter(p=>p.user_id===my), years=["All",...new Set(all.map(p=>new Date(p.done_at).getFullYear()))];
-  const shown=all.filter(p=>year==="All"||new Date(p.done_at).getFullYear()===year);
-  let grid="";for(const p of shown)grid+=btn(p.photos?.[0]?`<img src="${esc(await api.url(p.photos[0]))}" alt="${esc(p.title)}">`:esc(p.title),async()=>sheet(await card(p)));
+  const posts=S.posts.filter(p=>p.user_id===my), goals=(await api.list("goals")).filter(g=>g.kept_at);
+  const items=goals.map(g=>{const post=posts.find(p=>p.goal_id===g.id);return {title:g.title,from:g.created_at,to:g.kept_at,post,goal:g};})
+    .concat(posts.filter(p=>!goals.some(g=>g.id===p.goal_id)).map(p=>({title:p.title,from:p.written_at,to:p.done_at,post:p})))
+    .sort((a,b)=>new Date(b.to)-new Date(a.to));
+  const years=["All",...new Set(items.map(x=>new Date(x.to).getFullYear()))];
+  const shown=items.filter(x=>year==="All"||new Date(x.to).getFullYear()===year);
   return head(esc(me.username),btn("Settings",settings))+`<div class="pad"><div class="row" style="margin-top:14px">${btn(await avatar(me,"big"),editProfile,"","Change profile photo")}
-    <div class="grow"><b>${all.length}</b> kept · <b>${S.friends.length}</b> friends<div>${esc(me.bio)}</div><div class="mute">${me.hobbies?"Hobbies: "+esc(me.hobbies):""}</div></div></div>
+    <div class="grow"><b class="kept">${items.length}</b> kept · <b>${S.friends.length}</b> friends<div>${esc(me.bio)}</div><div class="mute">${me.hobbies?"Hobbies: "+esc(me.hobbies):""}</div></div></div>
     ${me.affirmation?`<div class="card">✨ ${esc(me.affirmation)}</div>`:""}
-    ${btn("Edit profile",editProfile,"btn alt")}${btn("Vault",go("vault"),"btn alt")}${btn("Drafts",go("drafts"),"btn alt")}${btn("My "+YEAR,()=>recap(all),"btn alt")}
-    <div class="chips">${years.map(y=>btn(y,async()=>{year=y;await render();},year===y?"on":"")).join("")}</div></div><div class="grid">${grid}</div>
-    ${all.length?"":`<p class="mute pad">Completed goals appear here.</p>`}`;
+    ${btn("Edit profile",editProfile,"btn alt")}${btn("My "+YEAR,()=>recap(items),"btn alt")}
+    <div class="chips">${years.map(y=>btn(y,async()=>{year=y;await render();},year===y?"on":"")).join("")}</div>
+    ${await timeline(shown)||`<p class="mute">Your story starts with the first promise you keep.</p>`}</div>`;
+}
+async function person_page(id){
+  const p=who(id), items=S.posts.filter(x=>x.user_id===id).map(x=>({title:x.title,from:x.written_at,to:x.done_at,post:x}));
+  sheet(`<div class="row">${await avatar(p,"big")}<div class="grow"><b>@${esc(p.username)}</b><div>${esc(p.bio||"")}</div></div></div>${await timeline(items)||`<p class="mute">Nothing kept publicly yet.</p>`}`);
 }
 function editProfile(){
   sheet(`<h2>Edit profile</h2>${picker("Choose profile photo")}<textarea id="bi" maxlength="200" placeholder="About me">${esc(me.bio)}</textarea>
@@ -498,16 +577,16 @@ function editProfile(){
       await api.set("profiles",{id:my},patch);close();await render();},"btn wide")}`);
 }
 function recap(all){
-  const list=all.filter(p=>new Date(p.done_at).getFullYear()===YEAR);
+  const list=all.filter(p=>new Date(p.to).getFullYear()===YEAR);
   const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");
-  x.fillStyle="#1f7a57";x.fillRect(0,0,1080,1350);x.fillStyle="#fff";x.font="bold 90px Georgia";x.fillText("My "+YEAR+", kept",80,170);
+  x.fillStyle="#000";x.fillRect(0,0,1080,1350);x.fillStyle="#fff";x.font="bold 90px Georgia";x.fillText("My "+YEAR+", kept",80,170);
   x.font="44px sans-serif";x.fillText("@"+me.username+" · "+list.length+" goal(s) completed",80,260);
   list.slice(0,10).forEach((p,i)=>x.fillText("✓ "+p.title.slice(0,40),80,380+i*85));
   sheet(`<img class="full" src="${c.toDataURL("image/png")}" alt="Year recap"><p class="mute">Press and hold the picture to save or share it.</p>`);
 }
 function settings(){
   const blocked=S.blocked.map(id=>btn("Unblock @"+esc(who(id).username),async()=>{await api.del("blocks",{blocker:my,blocked:id});close();await render();},"btn alt wide")).join("");
-  sheet(`<h2>Settings</h2>${blocked}${btn("Sign out",async()=>{await api.signOut();tab="home";close();await render();},"btn alt wide")}
+  sheet(`<h2>Settings</h2><div class="mute">Theme</div><div class="chips">${["dark","light","system"].map(t=>btn(t[0].toUpperCase()+t.slice(1),()=>{setTheme(t);settings();},theme()===t?"on":"")).join("")}</div>${blocked}${btn("Sign out",async()=>{await api.signOut();tab="vault";close();await render();},"btn alt wide")}
     ${btn("Delete account",()=>ask("Delete your account and everything in it? This cannot be undone.","Delete",async()=>{await api.deleteAccount();await render();}),"btn alt wide")}`);
 }
 
