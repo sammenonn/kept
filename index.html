@@ -93,7 +93,7 @@ h1 svg.mark{width:24px;height:24px;margin:0}
 .draw .mark path{animation:draw .9s .15s ease-out both}@keyframes draw{from{stroke-dashoffset:60}}
 .draw .after{animation:fade .6s .8s ease both}
 .splash{min-height:80vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:24px}
-.big{font:400 clamp(40px,12vw,58px)/1.05 var(--serif);margin:18px 0 6px;text-align:center}
+h1.big,div.big{font:400 clamp(40px,12vw,58px)/1.05 var(--serif);margin:18px 0 6px;text-align:center}
 .panel{background:var(--soft);border:1px solid var(--line);border-radius:26px;padding:20px;margin:26px 0 14px}
 .panel input{background:var(--bg)}
 .sign{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:var(--line);border-radius:12px;padding:13px;margin:0 0 10px;font-size:15px}
@@ -161,6 +161,18 @@ nav button.on{color:var(--ink)}
 .post .photos{border-radius:6px;margin:8px 0}
 .witness{border:1px solid var(--line);border-radius:30px;padding:7px 14px}
 .witness.liked{color:var(--gold);border-color:var(--gold)}
+.circle-stories{padding:8px 14px 10px}
+.who{display:flex;align-items:center;gap:10px;margin:10px 14px 0;text-align:left}.who b{font-size:17px}
+.ring.plain{border:0;padding:0}
+.mrow{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:10px 12px;margin:8px 0}
+.mrow .card.tap{margin:0;padding:0;flex:1;min-width:0;background:none}
+.chat audio{max-width:220px;display:block}.post audio,#sheet audio{width:100%;margin:8px 0}
+.mic.rec{background:#e5484d;color:#fff}
+.mic svg{width:22px;height:22px}
+.mrow[hidden],.bubble[hidden]{display:none}
+.row>.ring{flex:none;line-height:0;align-self:center}.ring .av.big{width:84px;height:84px}.ring .av{line-height:normal;display:inline-flex}
+.notes .note{top:auto;bottom:calc(100% - 12px)}
+.row>button.ring{width:92px;height:92px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%}
 </style>
 </head>
 <body>
@@ -210,7 +222,7 @@ const icon = {
  flag:'<path d="M5 21V4h13l-3 4 3 4H5"/>', sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
  lock:'<path d="M5 11h14v10H5zM8 11V7a4 4 0 018 0v4"/>', info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
  out:'<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9"/>', check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
- note:'<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/>', camera:'<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>'
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>', note:'<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/>', camera:'<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>'
 };
 const svg = n => `<svg viewBox="0 0 24 24">${icon[n]}</svg>`;
 const TICK=`<svg class="mark" viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="18"/><path d="M20 37l11 11 21-23"/></svg>`;
@@ -230,7 +242,7 @@ const page = (title,html,back=close) => {clearTimeout(storyTimer);stopSong();$("
 const audio=typeof Audio==="function"?new Audio():null;
 function stopSong(){try{audio&&!audio.paused&&audio.pause();}catch(e){}document.querySelectorAll(".play").forEach(b=>{b.innerHTML=svg("play");delete b.dataset.on;});}
 let storyTimer;
-const close = () => {clearTimeout(storyTimer);stopSong();$("sheet").style.display="none";$("box").innerHTML="";};
+const close = () => {cancelRec();clearTimeout(storyTimer);stopSong();$("sheet").style.display="none";$("box").innerHTML="";};
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")close();});
 const ask = (text,yes,fn) => sheet(`<p>${text}</p>${btn(yes,async()=>{close();await fn();},"btn wide")}`);
 
@@ -258,6 +270,24 @@ document.addEventListener("change",e=>{const i=e.target;if(i.type!=="file")retur
   picked=await Promise.all([...i.files].slice(0,+i.dataset.max).map(shrink));
   $("thumbs").innerHTML=picked.map(b=>`<img src="${URL.createObjectURL(b)}" alt="Selected photo">`).join("");
 });});
+
+/* ---------- voice notes (up to 60 seconds) ---------- */
+const v2=()=>!LIVE||(!!me&&"song" in me);
+let rec=null;
+function cancelRec(){if(rec){rec.discard=true;try{rec.stop();}catch(e){}rec=null;}}
+async function record(button,done){
+  if(rec){rec.stop();return;}
+  if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined")throw new Error("This browser can't record voice notes");
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e){throw new Error("Allow the microphone to record a voice note");}
+  const type=["audio/mp4","audio/webm"].find(t=>MediaRecorder.isTypeSupported(t)), parts=[];
+  const r=rec=new MediaRecorder(stream,type?{mimeType:type}:{});
+  const limit=setTimeout(()=>{if(r.state==="recording")r.stop();},60000);
+  r.ondataavailable=e=>parts.push(e.data);
+  r.onstop=()=>{clearTimeout(limit);stream.getTracks().forEach(t=>t.stop());button.classList.remove("rec");if(rec===r)rec=null;
+    if(!r.discard)run(()=>done(new Blob(parts,{type:(type||r.mimeType||"audio/webm").split(";")[0]})));};
+  r.start();button.classList.add("rec");toast("Recording. Tap the mic again to stop.");
+}
+const voice=async path=>path?`<audio controls preload="metadata" src="${esc(await api.url(path))}"></audio>`:"";
 
 /* ---------- songs: 30-second previews from Apple's free search ---------- */
 let song="";
@@ -304,6 +334,7 @@ function songValue(){
   if(m&&!m.startsWith("https://"))throw new Error("Song link must start with https://");
   return m;
 }
+function songName(value){try{return JSON.parse(decodeURIComponent(value.split("#kept=")[1]))[1];}catch(e){return "Song";}}
 function songRow(value){
   if(!value||!/^https:\/\//.test(value))return "";
   let preview="",name="Song";
@@ -344,6 +375,7 @@ function practice(){
     async info(){return {email:"Practice mode",joined:"",picture:""};},
     async sealed(){return db.friendships.some(f=>f.status==="accepted")?[{user_id:"asha",created_at:ago(15)}]:[];},
     async songs(){return null;},
+    async postVoice(goal,voice){db.posts.filter(p=>p.goal_id===goal).forEach(p=>p.voice=voice);save();},
     async upload(blob){return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob);});},
     async url(p){return p;}, async unfile(){},
     async signOut(){db.profiles=db.profiles.filter(p=>p.id!=="me");save();},
@@ -371,7 +403,8 @@ function live(){
     async complete(g,story,photos,music,visibility){ok(await sb.rpc("complete_goal",{p_goal:g.id,p_story:story,p_photos:photos,p_music:music,p_visibility:visibility}));},
     async sealed(){return ok(await sb.rpc("friend_sealed"));},
     async songs(q){return ok(await sb.rpc("search_songs",{q}));},
-    async upload(blob){const p=my+"/"+crypto.randomUUID();ok(await sb.storage.from("photos").upload(p,blob,{contentType:"image/jpeg"}));return p;},
+    async upload(blob){const p=my+"/"+crypto.randomUUID();ok(await sb.storage.from("photos").upload(p,blob,{contentType:(blob.type||"image/jpeg").split(";")[0]}));return p;},
+    async postVoice(goal,voice){ok(await sb.rpc("set_post_voice",{p_goal:goal,p_voice:voice}));},
     async url(p){const c=urls.get(p);if(c&&c.until>Date.now())return c.u;const u=ok(await sb.storage.from("photos").createSignedUrl(p,3600)).signedUrl;urls.set(p,{u,until:Date.now()+3e6});return u;},
     async unfile(paths){if(paths.length)ok(await sb.storage.from("photos").remove(paths));},
     async signOut(){await sb.auth.signOut();},
@@ -385,7 +418,7 @@ const seen = k => {try{return +localStorage.getItem("seen:"+my+":"+k)||0;}catch(
 const mark = k => {try{localStorage.setItem("seen:"+my+":"+k,Date.now());}catch(e){}};
 const go = (t,extra) => async()=>{if(t!=="inbox")find="";tab=t;chatWith=extra||null;close();await render(Date.now()-loadedAt<30000);if(t!=="chat")scrollTo(0,0);};
 async function load(){
-  const names=["profiles","posts","likes","friendships","blocks","messages"];
+  const names=["profiles","posts","likes","stories","notes","friendships","blocks","messages"];
   const rows=await Promise.all(names.map(t=>api.list(t)));
   names.forEach((t,i)=>S[t]=rows[i]);
   me=S.profiles.find(p=>p.id===my);
@@ -447,6 +480,7 @@ $("app").addEventListener("touchend",e=>{if(!touch||!me||$("nav").hidden)return;
   const i=TABS.findIndex(v=>v[0]===tab);if(i<0||Math.abs(x)<70||Math.abs(x)<2*Math.abs(y))return;const next=TABS[i+(x<0?1:-1)];if(next)run(go(next[0]));},{passive:true});
 
 async function render(cached){
+  cancelRec();
   clearInterval(timer); stopSong();
   my=await api.uid();
   if(!my){$("nav").hidden=$("add").hidden=true;return signIn();}
@@ -517,8 +551,50 @@ function welcome(){
       await api.add("profiles",{id:my,username:u});await render();adoptPhoto().catch(console.warn);},"sign main")}</div></div></div>`;
 }
 
-/* ---------- songs on posts ---------- */
+/* ---------- stories and notes ---------- */
+async function bubbles(){
+  const stories=S.stories.filter(x=>fresh(x)&&mine().includes(x.user_id));
+  let out="";
+  for(const id of [my,...S.friends]){
+    const p=who(id), list=stories.filter(x=>x.user_id===id);
+    const open=()=>list.length?view(list,0):id===my?addStory():person_page(id);
+    out+=`<div class="bubble">${btn(await avatar(p),open,"ring "+(list.length?"new":""),"Story of "+esc(p.username))}<span>${id===my?"Your story":esc(p.username)}</span></div>`;
+  }
+  return `<div class="stories circle-stories">${out}</div>`;
+}
+const storiesOf=id=>S.stories.filter(x=>x.user_id===id&&fresh(x));
+function addStory(){
+  picked=[];song="";
+  full(`<div class="topbar">${backBtn(close)}</div>
+    <div class="stage" id="thumbs"><label for="sf">${svg("camera")}<b>Add a photo</b><span>Friends see it for 24 hours</span></label></div>
+    <div class="side"><label for="sf" aria-label="Photo">${svg("camera")}</label>${btn(svg("music"),()=>{$("songbox").hidden=!$("songbox").hidden;},"","Music")}${btn(svg("text"),()=>{$("cap").hidden=false;$("cap").focus();},"","Text")}</div>
+    <input class="hidefile" id="sf" type="file" accept="image/*" data-max="1">
+    <div class="under"><div id="songbox" hidden>${songPicker()}</div><input id="cap" maxlength="150" placeholder="Say something" hidden>
+    ${btn("Share",async()=>{if(!picked.length)return toast("Add a photo first");const music=songValue();await api.add("stories",{photo:await api.upload(picked[0]),caption:$("cap").value.trim(),music});close();await render();},"btn wide")}</div>`);
+}
+function addNote(){
+  const old=S.notes.find(x=>x.user_id===my&&fresh(x));
+  sheet(`<h2>Your note</h2><p class="mute">Friends see it above your photo for 24 hours.</p><input id="nt" maxlength="60" placeholder="What's on your mind?" value="${esc(old?.body||"")}">
+    ${v2()?songPicker():""}
+    ${btn("Share",async()=>{const t=$("nt").value.trim();if(!t)return toast("Write a few words");const row={body:t};if(v2())row.song=songValue();await api.del("notes",{user_id:my});await api.add("notes",row);close();await render();},"btn wide")}
+    ${old?btn("Remove note",async()=>{await api.del("notes",{user_id:my});close();await render();},"btn alt wide"):""}`);
+}
 function preview(value){try{const u=JSON.parse(decodeURIComponent(value.split("#kept=")[1]))[0];return apple(u)?u:"";}catch(e){return "";}}
+async function view(list,i){
+  const s=list[i], p=who(s.user_id), tune=preview(s.music||""), secs=tune?15:!tune&&embed(s.music||"")?30:8;
+  // start during the tap, so phones allow the sound
+  if(tune&&audio){audio.src=tune;audio.play()?.catch(()=>{});}
+  const src=await api.url(s.photo), own=s.user_id===my;
+  const next=()=>i+1<list.length?view(list,i+1):close();
+  const side=own?label(btn(svg("plus"),addStory),"Add another")+label(btn(svg("trash"),()=>ask("Delete this story?","Delete",async()=>{await api.del("stories",{id:s.id});await api.unfile([s.photo]);await render();})),"Delete")
+    :label(btn(svg("chat"),go("chat",s.user_id)),"Reply")+label(btn(svg("flag"),async()=>{await api.add("reports",{target_user:s.user_id,what:"story "+s.id});toast("Reported. Thank you.");}),"Report");
+  full(`<div class="topbar"><div class="bar"><i style="animation-duration:${secs}s"></i></div><div class="row">${backBtn(close)}<b>@${esc(p.username)}</b></div></div>
+    <div class="stage" style="padding-top:64px">${label(btn(`<img src="${esc(src)}" alt="Story">`,next,"stage"),"Next story").replace('class="stage"','class="stage" style="height:100%;width:100%;padding:0"')}</div>
+    <div class="side">${side}</div>
+    <div class="under"><p>${esc(s.caption)}</p>${songRow(s.music)}</div>`);
+  if(tune&&audio){audio.onended=stopSong;audio.play()?.then(()=>{const b=$("box").querySelector("[data-song]");if(b){b.dataset.on=1;b.innerHTML=svg("pause");}}).catch(()=>{});}
+  storyTimer=setTimeout(()=>run(next),secs*1000);
+}
 const report = (user,what) => btn("Report",async()=>{await api.add("reports",{target_user:user,what});toast("Reported. Thank you.");},"btn alt");
 
 const witnesses=id=>S.likes.filter(l=>l.post_id===id&&l.user_id!==my).map(l=>"@"+who(l.user_id).username);
@@ -531,11 +607,11 @@ async function inspire(id){
 async function card(p){
   const u=who(p.user_id), liked=S.likes.some(l=>l.post_id===p.id&&l.user_id===my), own=p.user_id===my, seenBy=witnesses(p.id);
   let pics="";for(const x of p.photos||[])pics+=`<img loading="lazy" src="${esc(await api.url(x))}" alt="Proof photo">`;
-  const menu=()=>sheet(own?btn("Delete post",()=>ask("Delete this post?","Delete",async()=>{await api.del("posts",{id:p.id});await api.unfile(p.photos||[]);await render();}),"btn wide")
+  const menu=()=>sheet(own?btn("Delete post",()=>ask("Delete this post?","Delete",async()=>{await api.del("posts",{id:p.id});await api.unfile((p.photos||[]).concat(p.voice||[]));await render();}),"btn wide")
     :report(p.user_id,"post "+p.id)+btn("Block @"+esc(u.username),()=>ask("Block this person?","Block",async()=>{await api.add("blocks",{blocked:p.user_id});await render();}),"btn alt"));
-  return `<article class="post" data-post="${esc(p.id)}"><div class="row">${await avatar(u)}<div class="grow">${btn(esc(u.username),()=>own?go("profile")():person_page(p.user_id))}<div class="mute">kept a promise</div></div>${btn("•••",menu,"","Post options")}</div>
+  return `<article class="post" data-post="${esc(p.id)}"><div class="row">${btn(await avatar(u),()=>own?go("profile")():person_page(p.user_id),"","Profile of "+esc(u.username))}<div class="grow">${btn(esc(u.username),()=>own?go("profile")():person_page(p.user_id))}<div class="mute">kept a promise</div></div>${btn("•••",menu,"","Post options")}</div>
     <div class="line"><h3>${esc(p.title)}</h3><div class="mute">Promised ${day(p.written_at)} · <span class="kept">Kept ${day(p.done_at)}</span> · ${span(days(p.written_at,p.done_at))}</div>
-    ${p.story?`<p>${esc(p.story)}</p>`:""}${pics?`<div class="photos">${pics}</div>`:""}${songRow(p.music)}
+    ${p.story?`<p>${esc(p.story)}</p>`:""}${pics?`<div class="photos">${pics}</div>`:""}${songRow(p.music)}${await voice(p.voice)}
     <div class="row">${own?`<span class="mute">${seenBy.length?"Witnessed by "+esc(seenBy.join(", ")):"No witnesses yet"}</span>`
       :btn(liked?"Witnessed":"I witnessed this",()=>inspire(p.id),"witness"+(liked?" liked":"")).replace("<button",`<button data-like="${esc(p.id)}"`)}</div></div></article>`;
 }
@@ -544,7 +620,7 @@ async function home(){
   const sealed=await api.sealed();
   const bar=btn(svg("search"),go("explore"),"","Find friends")+btn(S.friends.some(unread)?`<span class="dot">${svg("chat")}</span>`:svg("chat"),go("inbox"),"","Messages");
   const posts=S.posts.filter(p=>S.friends.includes(p.user_id));
-  return head(bar)+`<div class="pad"><h2 class="title">Your circle</h2><p class="mute">Only promises your friends have kept.</p>
+  return head(bar)+await bubbles()+`<div class="pad"><h2 class="title">Your circle</h2><p class="mute">Only promises your friends have kept.</p>
     ${sealed.slice(0,3).map(x=>`<p class="mute">@${esc(who(x.user_id).username)} has a sealed promise from ${day(x.created_at)}.</p>`).join("")}</div>`
     +(await cards(posts)||`<div class="pad"><p class="mute">Nothing here yet. Invite a friend to make a promise with you.</p>${btn("Find a friend",go("explore"),"btn")}</div>`);
 }
@@ -637,13 +713,15 @@ async function opened(g){
 }
 
 function complete(g){
+  let clip=null;
   sheet(`<h2>You did it</h2><div class="card"><b>${esc(g.title)}</b><div class="mute">Written ${day(g.created_at)}</div></div>
     ${picker("Add proof photos",3)}<textarea id="st" maxlength="1000" placeholder="How did it feel? What helped?"></textarea>
     ${songPicker()}
+    ${v2()?btn(svg("mic"),()=>record($("mic"),async b=>{clip=b;$("clip").innerHTML=`<audio controls src="${URL.createObjectURL(b)}"></audio>`;}),"btn alt mic","Record a voice note").replace("<button",'<button id="mic"')+'<span class="mute">Add a voice note</span><div id="clip"></div>':""}
     <select id="vi"><option value="friends">Friends only</option><option value="public">Public</option></select>
     ${btn("Post",async()=>{const m=songValue();
       const paths=[];for(const b of picked)paths.push(await api.upload(b));
-      await api.complete(g,$("st").value.trim(),paths,m,$("vi").value);await go("profile")();},"btn wide")}`);
+      await api.complete(g,$("st").value.trim(),paths,m,$("vi").value);if(clip)await api.postVoice(g.id,await api.upload(clip));await go("profile")();},"btn wide")}`);
 }
 
 /* ---------- drafts: a private notebook ---------- */
@@ -660,12 +738,20 @@ async function drafts(){
 let find="";
 async function inbox(){
   const all=await api.list("messages");
-  let rows="";
+  const notes=new Map(S.notes.filter(x=>fresh(x)&&mine().includes(x.user_id)).map(x=>[x.user_id,x]));
+  let top="",rows="";
+  for(const id of [my,...[...S.friends].sort((a,b)=>notes.has(b)-notes.has(a))]){
+    const p=who(id), note=notes.get(id), own=id===my;
+    const tune=note?.song?`<br><span class="mute">${esc(songName(note.song))}</span>`:"";
+    const open=own?addNote:note?.song?async()=>sheet(`<h2>@${esc(p.username)}</h2><p>${esc(note.body)}</p>${songRow(note.song)}${btn("Reply",go("chat",id),"btn wide")}`):go("chat",id);
+    top+=`<div class="bubble" data-name="${own?"":esc(p.username)}">${note?`<span class="note">${esc(note.body)}${tune}</span>`:own?`<span class="note mute">Add a note</span>`:""}
+      ${btn(await avatar(p),open,"ring plain",own?"Your note":"Note from "+esc(p.username))}<span>${own?"Your note":esc(p.username)}</span></div>`;
+  }
   for(const id of S.friends){const p=who(id),last=all.filter(m=>[m.sender,m.recipient].includes(id)).pop();
-    rows+=`<div data-name="${esc(p.username)}">${btn(`<span class="row">${await avatar(p)}<span class="grow"><b>${esc(p.username)}</b><div class="mute">${last?esc(last.body.slice(0,60)):"Say hello"}</div></span>${unread(id)?`<span class="dot"></span>`:""}</span>`,go("chat",id),"card tap")}</div>`;}
+    rows+=`<div class="mrow" data-name="${esc(p.username)}">${btn(await avatar(p),()=>person_page(id),"","Profile of "+esc(p.username))}${btn(`<span class="row"><span class="grow"><b>${esc(p.username)}</b><div class="mute">${last?esc(last.body.slice(0,60)):"Say hello"}</div></span>${unread(id)?`<span class="dot"></span>`:""}</span>`,go("chat",id),"card tap")}</div>`;}
   setTimeout(()=>run(filter),0);
   return head("",backBtn(go("home")),"Messages")+`<div class="pad"><input id="ms" class="find" type="search" placeholder="Search" value="${esc(find)}" autocomplete="off">
-    ${rows||`<p class="mute">Search a username above to add friends and message them.</p>`}<div id="found"></div></div>`;
+    <div class="notes">${top}</div>${rows||`<p class="mute">Search a username above to add friends and message them.</p>`}<div id="found"></div></div>`;
 }
 async function filter(){
   const box=$("ms");if(!box)return;
@@ -678,18 +764,21 @@ async function filter(){
   $("found").innerHTML=h?`<h2>More people</h2>${h}`:none?`<p class="mute">No one found.</p>`:"";
 }
 document.addEventListener("input",e=>{if(e.target.id==="ms")run(filter);});
+async function bubble(m){return `<div class="${m.sender===my?"me":""}">${m.voice?await voice(m.voice):esc(m.body)}</div>`;}
 async function messages(){
   const all=await api.list("messages"), box=$("chat");if(!box)return;
-  const html=all.filter(m=>[m.sender,m.recipient].includes(chatWith)).map(m=>`<div class="${m.sender===my?"me":""}">${esc(m.body)}</div>`).join("");
+  let html="";for(const m of all.filter(m=>[m.sender,m.recipient].includes(chatWith)))html+=await bubble(m);
   S.messages=all;mark("chat"+chatWith);
-  if(box.innerHTML!==html){box.innerHTML=html;if(box.isConnected)scrollTo(0,document.body.scrollHeight);}
+  if(box.dataset.sig!==html){box.dataset.sig=html;box.innerHTML=html;if(box.isConnected)scrollTo(0,document.body.scrollHeight);}
 }
 async function chat(){
-  const p=who(chatWith), all=await api.list("messages"), friend=S.friends.includes(chatWith);
-  S.messages=all;mark("chat"+chatWith);
-  return head(btn(svg("flag"),async()=>{await api.add("reports",{target_user:p.id,what:"chat"});toast("Reported. Thank you.");},"","Report"),backBtn(go("inbox")),"@"+esc(p.username))
-    +`<div class="chat" id="chat">${all.filter(m=>[m.sender,m.recipient].includes(chatWith)).map(m=>`<div class="${m.sender===my?"me":""}">${esc(m.body)}</div>`).join("")}</div>
-    ${friend?`<div class="send"><input id="tx" maxlength="1000" placeholder="Message…">${btn("Send",async()=>{const t=$("tx").value.trim();if(!t)return;await api.add("messages",{recipient:chatWith,body:t});$("tx").value="";await messages();},"btn")}</div>`:`<p class="mute pad">You can only message friends.</p>`}`;
+  const p=who(chatWith), friend=S.friends.includes(chatWith);
+  const mic=v2()?btn(svg("mic"),()=>record($("mic"),async b=>{await api.add("messages",{recipient:chatWith,body:"Voice note",voice:await api.upload(b)});await messages();}),"btn alt mic","Record a voice note").replace("<button",'<button id="mic"'):"";
+  setTimeout(()=>run(messages),0);
+  return head(btn(svg("flag"),async()=>{await api.add("reports",{target_user:p.id,what:"chat"});toast("Reported. Thank you.");},"","Report"),backBtn(go("inbox")))
+    +btn(`${await avatar(p)}<b>${esc(p.username)}</b>`,()=>person_page(p.id),"who","View profile")
+    +`<div class="chat" id="chat"></div>
+    ${friend?`<div class="send">${mic}<input id="tx" maxlength="1000" placeholder="Message…">${btn("Send",async()=>{const t=$("tx").value.trim();if(!t)return;await api.add("messages",{recipient:chatWith,body:t});$("tx").value="";await messages();},"btn")}</div>`:`<p class="mute pad">You can only message friends.</p>`}`;
 }
 
 /* ---------- profile ---------- */
@@ -708,22 +797,26 @@ async function profile(){
     .sort((a,b)=>new Date(b.to)-new Date(a.to));
   const years=["All",...new Set(items.map(x=>new Date(x.to).getFullYear()))];
   const shown=items.filter(x=>year==="All"||new Date(x.to).getFullYear()===year);
-  return head(btn(svg("menu"),settings,"","Settings"))+`<div class="pad"><div class="row" style="margin-top:14px">${btn(await avatar(me,"big"),editProfile,"","Change profile photo")}
+  return head(btn(svg("menu"),settings,"","Settings"))+`<div class="pad"><div class="row" style="margin-top:14px">${btn(await avatar(me,"big"),()=>storiesOf(my).length?view(storiesOf(my),0):addStory(),"ring "+(storiesOf(my).length?"new":""),"Your story")}
     <div class="grow"><span class="name">${esc(me.username)}</span><b class="kept">${items.filter(x=>new Date(x.to).getFullYear()===YEAR).length}</b> promises kept in ${YEAR} · <b>${S.friends.length}</b> friend${S.friends.length===1?"":"s"}<div>${esc(me.bio)}</div><div class="mute">${me.hobbies?"Hobbies: "+esc(me.hobbies):""}</div></div></div>
-    ${me.affirmation?`<div class="card">${esc(me.affirmation)}</div>`:""}
-    ${btn("Edit profile",editProfile,"btn alt")}${btn("My "+YEAR,()=>recap(items),"btn alt")}
+    ${songRow(me.song)}${me.affirmation?`<div class="card">${esc(me.affirmation)}</div>`:""}
+    ${btn("Edit profile",editProfile,"btn alt")}${btn("Add story",addStory,"btn alt")}${btn("My "+YEAR,()=>recap(items),"btn alt")}
     <div class="chips" ${years.length<3?"hidden":""}>${years.map(y=>btn(y,async()=>{year=y;await render();},year===y?"on":"")).join("")}</div>
     ${await timeline(shown)||`<p class="mute">Your story starts with the first promise you keep.</p>`}</div>`;
 }
 async function person_page(id){
-  const p=who(id), items=S.posts.filter(x=>x.user_id===id).map(x=>({title:x.title,from:x.written_at,to:x.done_at,post:x}));
-  page("",`<div class="row" style="margin-top:14px">${await avatar(p,"big")}<div class="grow"><b>@${esc(p.username)}</b><div>${esc(p.bio||"")}</div></div></div>${await timeline(items)||`<p class="mute">Nothing kept publicly yet.</p>`}`);
+  const p=who(id), list=storiesOf(id), friend=S.friends.includes(id);
+  const posts=S.posts.filter(x=>x.user_id===id), pic=await avatar(p,"big");
+  page("",`<div class="row" style="margin-top:14px">${list.length?btn(pic,()=>view(list,0),"ring new","Story of "+esc(p.username)):pic}<div class="grow"><span class="name">${esc(p.username)}</span><div>${esc(p.bio||"")}</div><div class="mute">${p.hobbies?"Hobbies: "+esc(p.hobbies):""}</div></div></div>
+    ${songRow(p.song)}${friend?btn("Message",go("chat",id),"btn"):""}</div>${await cards(posts)||`<p class="mute pad">Nothing kept yet.</p>`}<div class="pad">`);
 }
 function editProfile(){
   sheet(`<h2>Edit profile</h2>${picker("Choose profile photo")}<textarea id="bi" maxlength="200" placeholder="About me">${esc(me.bio)}</textarea>
     <input id="ho" maxlength="200" placeholder="Hobbies" value="${esc(me.hobbies||"")}"><input id="af" maxlength="200" placeholder="Affirmation" value="${esc(me.affirmation||"")}">
+    ${v2()?`<div class="mute">Profile song</div>${songRow(me.song)}${songPicker()}${me.song?`<label class="mute"><input type="checkbox" id="nosong">Remove my song</label>`:""}`:""}
     <p class="mute">Everything here is visible to other users.</p>
     ${btn("Save",async()=>{const patch={bio:$("bi").value.trim(),hobbies:$("ho").value.trim(),affirmation:$("af").value.trim()};
+      if(v2()){const m=songValue();if($("nosong")?.checked)patch.song="";else if(m)patch.song=m;}
       if(picked.length){patch.avatar=await api.upload(picked[0]);if(me.avatar)await api.unfile([me.avatar]);}
       await api.set("profiles",{id:my},patch);close();await render();},"btn wide")}`);
 }
@@ -760,7 +853,7 @@ function about(){
 $("add").innerHTML=`<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>`;$("add").addEventListener("click",()=>newGoal("Self"));
 run(async()=>{api=LIVE?live():practice();
   // any change makes the next screen load fresh data
-  for(const k of ["add","set","del","complete"]){const f=api[k].bind(api);api[k]=async(...a)=>{await f(...a);loadedAt=0;};}
+  for(const k of ["add","set","del","complete","postVoice"]){const f=api[k].bind(api);api[k]=async(...a)=>{await f(...a);loadedAt=0;};}
   await new Promise(r=>setTimeout(r,Math.max(0,1200-(performance.now()))));
   await render();
   adoptPhoto().catch(console.warn);});
