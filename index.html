@@ -404,6 +404,9 @@ function live(){
     async sealed(){return ok(await sb.rpc("friend_sealed"));},
     async songs(q){return ok(await sb.rpc("search_songs",{q}));},
     async upload(blob){const p=my+"/"+crypto.randomUUID();ok(await sb.storage.from("photos").upload(p,blob,{contentType:(blob.type||"image/jpeg").split(";")[0]}));return p;},
+    async push(body){return ok(await sb.functions.invoke("notify",{body}));},
+    async savePush(sub){ok(await sb.rpc("save_push",{p_sub:sub}));},
+    async dropPush(endpoint){ok(await sb.rpc("drop_push",{p_endpoint:endpoint}));},
     async postVoice(goal,voice){ok(await sb.rpc("set_post_voice",{p_goal:goal,p_voice:voice}));},
     async url(p){const c=urls.get(p);if(c&&c.until>Date.now())return c.u;const u=ok(await sb.storage.from("photos").createSignedUrl(p,3600)).signedUrl;urls.set(p,{u,until:Date.now()+3e6});return u;},
     async unfile(paths){if(paths.length)ok(await sb.storage.from("photos").remove(paths));},
@@ -550,6 +553,46 @@ function welcome(){
       if(!$("adult").checked)return toast("Kept is for people 18 and older");
       await api.add("profiles",{id:my,username:u});await render();adoptPhoto().catch(console.warn);},"sign main")}</div></div></div>`;
 }
+
+/* ---------- notifications ---------- */
+const canPush=()=>"serviceWorker" in navigator&&"PushManager" in window&&typeof Notification!=="undefined";
+let vapid="";
+const bytes=k=>Uint8Array.from(atob(k.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-k.length%4)%4)),c=>c.charCodeAt(0));
+async function currentSub(){if(!canPush())return null;const reg=await navigator.serviceWorker.getRegistration();return reg?await reg.pushManager.getSubscription():null;}
+async function getKey(){
+  if(!vapid){try{vapid=(await api.push({action:"key"})).key;}catch(e){throw new Error("Notifications aren't set up on the server yet");}}
+  return vapid;
+}
+async function subscribe(){
+  await navigator.serviceWorker.register("sw.js");
+  const reg=await navigator.serviceWorker.ready, key=bytes(await getKey());
+  let sub=await reg.pushManager.getSubscription();
+  const old=sub?.options?.applicationServerKey;
+  if(old&&String(new Uint8Array(old))!==String(key)){await sub.unsubscribe();sub=null;}
+  sub=sub||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  await api.savePush(sub.toJSON());
+}
+async function enablePush(){
+  if(!LIVE)return toast("Notifications work on the live app, not in practice mode");
+  if(!canPush()){
+    const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+    return sheet(ios&&!installed()?`<h2>Add Kept first</h2><p>On iPhone and iPad, open Kept in <b>Safari</b>, tap <b>Share</b>, then <b>Add to Home Screen</b>. Open Kept from that icon and turn notifications on there.</p><p class="mute">Needs iOS 16.4 or newer.</p>`
+      :`<h2>Not supported here</h2><p>This browser can't show notifications. Try the latest Chrome, Edge, Firefox or Safari.</p>`);
+  }
+  if(await Notification.requestPermission()!=="granted")return sheet(`<h2>Notifications are blocked</h2><p>Allow notifications for Kept in your browser or phone settings, then try again.</p>`);
+  await subscribe();toast("Notifications are on");await render(true);
+}
+async function disablePush(){
+  const sub=await currentSub();if(!sub)return;
+  try{await api.dropPush(sub.endpoint);}finally{await sub.unsubscribe();}
+}
+async function notifications(){
+  const on=!!(await currentSub())&&Notification.permission==="granted";
+  page("Notifications",`<p>${on?"On for this device. You'll be told when a friend messages you.":"Get told on your lock screen when a friend messages you."}</p><p class="mute">Turn this on separately on each phone or computer.</p>
+    ${on?btn("Turn off on this device",async()=>{await disablePush();await notifications();},"btn alt wide"):btn("Turn on notifications",enablePush,"btn wide")}`,settings);
+}
+const ping=to=>{if(LIVE)api.push({action:"send",to}).catch(e=>console.warn(e));};
+navigator.serviceWorker?.addEventListener("message",e=>{if(e.data?.chat&&me)run(go("chat",e.data.chat));});
 
 /* ---------- stories and notes ---------- */
 async function bubbles(){
@@ -751,7 +794,7 @@ async function inbox(){
     rows+=`<div class="mrow" data-name="${esc(p.username)}">${btn(await avatar(p),()=>person_page(id),"","Profile of "+esc(p.username))}${btn(`<span class="row"><span class="grow"><b>${esc(p.username)}</b><div class="mute">${last?esc(last.body.slice(0,60)):"Say hello"}</div></span>${unread(id)?`<span class="dot"></span>`:""}</span>`,go("chat",id),"card tap")}</div>`;}
   setTimeout(()=>run(filter),0);
   return head("",backBtn(go("home")),"Messages")+`<div class="pad"><input id="ms" class="find" type="search" placeholder="Search" value="${esc(find)}" autocomplete="off">
-    <div class="notes">${top}</div>${rows||`<p class="mute">Search a username above to add friends and message them.</p>`}<div id="found"></div></div>`;
+    ${LIVE&&!(typeof Notification!=="undefined"&&Notification.permission==="granted")?btn("Turn on message notifications",enablePush,"btn alt wide"):""}<div class="notes">${top}</div>${rows||`<p class="mute">Search a username above to add friends and message them.</p>`}<div id="found"></div></div>`;
 }
 async function filter(){
   const box=$("ms");if(!box)return;
@@ -773,12 +816,12 @@ async function messages(){
 }
 async function chat(){
   const p=who(chatWith), friend=S.friends.includes(chatWith);
-  const mic=v2()?btn(svg("mic"),()=>record($("mic"),async b=>{await api.add("messages",{recipient:chatWith,body:"Voice note",voice:await api.upload(b)});await messages();}),"btn alt mic","Record a voice note").replace("<button",'<button id="mic"'):"";
+  const mic=v2()?btn(svg("mic"),()=>record($("mic"),async b=>{const to=chatWith;await api.add("messages",{recipient:to,body:"Voice note",voice:await api.upload(b)});ping(to);await messages();}),"btn alt mic","Record a voice note").replace("<button",'<button id="mic"'):"";
   setTimeout(()=>run(messages),0);
   return head(btn(svg("flag"),async()=>{await api.add("reports",{target_user:p.id,what:"chat"});toast("Reported. Thank you.");},"","Report"),backBtn(go("inbox")))
     +btn(`${await avatar(p)}<b>${esc(p.username)}</b>`,()=>person_page(p.id),"who","View profile")
     +`<div class="chat" id="chat"></div>
-    ${friend?`<div class="send">${mic}<input id="tx" maxlength="1000" placeholder="Message…">${btn("Send",async()=>{const t=$("tx").value.trim();if(!t)return;await api.add("messages",{recipient:chatWith,body:t});$("tx").value="";await messages();},"btn")}</div>`:`<p class="mute pad">You can only message friends.</p>`}`;
+    ${friend?`<div class="send">${mic}<input id="tx" maxlength="1000" placeholder="Message…">${btn("Send",async()=>{const t=$("tx").value.trim();if(!t)return;const to=chatWith;await api.add("messages",{recipient:to,body:t});ping(to);$("tx").value="";await messages();},"btn")}</div>`:`<p class="mute pad">You can only message friends.</p>`}`;
 }
 
 /* ---------- profile ---------- */
@@ -830,8 +873,8 @@ function recap(all){
 }
 const item=(ic,text,fn,cls="")=>btn(`${svg(ic)}<span class="grow">${text}</span>`,fn,"item "+cls);
 function settings(){
-  page("Settings",item("user","Account",account)+item("lock","Privacy",privacy)+item("sun","Appearance",appearance)+item("info","Information",about)
-    +item("out","Sign out",async()=>{await api.signOut();tab="vault";close();await render();}));
+  page("Settings",item("user","Account",account)+item("lock","Privacy",privacy)+item("bell","Notifications",notifications)+item("sun","Appearance",appearance)+item("info","Information",about)
+    +item("out","Sign out",async()=>{try{await disablePush();}catch(e){}await api.signOut();tab="vault";close();await render();}));
 }
 async function account(){
   const i=await api.info();
@@ -855,8 +898,12 @@ run(async()=>{api=LIVE?live():practice();
   // any change makes the next screen load fresh data
   for(const k of ["add","set","del","complete","postVoice"]){const f=api[k].bind(api);api[k]=async(...a)=>{await f(...a);loadedAt=0;};}
   await new Promise(r=>setTimeout(r,Math.max(0,1200-(performance.now()))));
+  const from=new URLSearchParams(location.search).get("chat");
+  if(from){tab="chat";chatWith=from;history.replaceState(null,"",location.pathname);}
   await render();
-  adoptPhoto().catch(console.warn);});
+  adoptPhoto().catch(console.warn);
+  // keep this device registered for whoever is signed in
+  if(LIVE&&me&&canPush()){getKey().then(()=>Notification.permission==="granted"?currentSub().then(x=>x&&subscribe()):null).catch(console.warn);}});
 </script>
 </body>
 </html>
