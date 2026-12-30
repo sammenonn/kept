@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Kept</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
@@ -105,7 +105,7 @@ nav button{max-width:none;align-items:center;border-radius:30px;padding:8px 0;co
 nav button.on{background:var(--line);color:var(--acc)}
 nav .av{width:28px;height:28px;font-size:13px;background:var(--acc);color:var(--on)}
 nav button.on .av{outline:2px solid var(--acc);outline-offset:1px}
-#app{padding-bottom:110px;touch-action:pan-y pinch-zoom}
+#app{padding-bottom:110px;touch-action:pan-y}
 .send{bottom:calc(76px + env(safe-area-inset-bottom))}
 .chat{padding-bottom:90px}
 .inL{animation:inL .25s ease}.inR{animation:inR .25s ease}
@@ -173,11 +173,32 @@ nav button.on{color:var(--ink)}
 .row>.ring{flex:none;line-height:0;align-self:center}.ring .av.big{width:84px;height:84px}.ring .av{line-height:normal;display:inline-flex}
 .notes .note{top:auto;bottom:calc(100% - 12px)}
 .row>button.ring{width:92px;height:92px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.splash{position:fixed;inset:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0}
+.splash svg.mark{margin:0;width:84px;height:84px}.splash .big{margin:0;font-size:34px}
+.notes{padding-top:30px}.notes .note{-webkit-line-clamp:2}
+.iconbtn{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:var(--line)}
+.iconbtn.yes{background:var(--acc);color:var(--on)}.iconbtn svg{width:20px;height:20px}
+.nm{padding:0;font-weight:700}
+#pager{position:fixed;inset:0;overflow:hidden;background:var(--bg);z-index:1;display:none}
+#track{display:flex;height:100%;will-change:transform}
+#track>section{flex:0 0 100%;min-width:0}#track>section>div{max-width:480px;margin:auto}
+html{touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{overflow-x:clip}
+input,textarea,select{font-size:16px}
+#zoom{position:fixed;inset:0;background:#000;z-index:8;display:none;touch-action:none;overflow:hidden}
+#zoom img{width:100%;height:100%;object-fit:contain;will-change:transform;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+#zoom .back{position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top));z-index:2}
+.chat div.pic{padding:4px;background:none}.chat .pic img{display:block;width:220px;height:220px;object-fit:cover;border-radius:16px;cursor:pointer}
+.send label{display:flex;align-items:center;padding:8px;cursor:pointer}
+.photos img{cursor:pointer}
+#app{min-height:100vh;min-height:100dvh}
 </style>
 </head>
 <body>
 <div id="msg" role="status"></div>
-<div id="app"><div class="splash draw"><svg class="mark" viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="18"/><path d="M20 37l11 11 21-23"/></svg><div class="after"><div class="big">Kept</div><p class="mute">Opening your journal</p><p>Go at your own pace. Kept will wait.</p><p class="mute">Kept is a journal for promises. Write one privately, keep it, then share it if you like.<br><a href="privacy.html" style="color:var(--acc)">Privacy policy and community rules</a></p></div></div></div>
+<div id="app"><div class="splash draw"><svg class="mark" viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="18"/><path d="M20 37l11 11 21-23"/></svg><div class="after"><div class="big">Kept</div></div></div></div>
+<div id="pager" aria-hidden="true"></div>
+<div id="zoom"></div>
 <div id="sheet"><div id="box"></div></div>
 <nav id="nav" hidden></nav><button id="add" aria-label="New promise" hidden></button>
 <script>
@@ -215,7 +236,7 @@ const icon = {
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-9 15-9 16 0"/>', heart:'<path d="M12 20S3 14 3 8.500A4.500 4.500 0 0112 6a4.500 4.500 0 019 2.500C21 14 12 20 12 20z"/>',
  book:'<path d="M5 4h13v16H7a2 2 0 01-2-2zM5 18a2 2 0 012-2h11"/>',
  bell:'<path d="M6 9a6 6 0 0112 0c0 6 2 8 2 8H4s2-2 2-8M10 21h4"/>',
- back:'<path d="M15 5l-7 7 7 7"/>', menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ yes:'<path d="M5 13l4 4L19 7"/>', no:'<path d="M6 6l12 12M18 6L6 18"/>', back:'<path d="M15 5l-7 7 7 7"/>', menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
  play:'<path d="M8 5l11 7-11 7z"/>', pause:'<path d="M8 5v14M16 5v14"/>',
  music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
  text:'<path d="M5 6h14M12 6v13"/>', trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
@@ -267,6 +288,13 @@ async function shrink(file){
   return new Promise(r=>c.toBlob(r,"image/jpeg",.8));
 }
 document.addEventListener("change",e=>{const i=e.target;if(i.type!=="file")return;run(async()=>{
+  if(i.id==="cf"){
+    const file=i.files[0], to=chatWith;if(!file)return;i.value="";toast("Sending photo…");
+    const path=await api.upload(await shrink(file));
+    try{await api.add("messages",{recipient:to,body:"Photo",photo:path});}
+    catch(x){await api.unfile([path]);throw /photo/.test(x.message)?new Error("Photos aren't switched on yet: run update3.sql"):x;}
+    ping(to);await messages();return;
+  }
   picked=await Promise.all([...i.files].slice(0,+i.dataset.max).map(shrink));
   $("thumbs").innerHTML=picked.map(b=>`<img src="${URL.createObjectURL(b)}" alt="Selected photo">`).join("");
 });});
@@ -416,10 +444,10 @@ function live(){
 }
 
 /* ---------- app state ---------- */
-let api, my, me, S={}, tab="vault", chatWith=null, year="All", timer, loadedAt=0, lastTab="";
+let cameFrom="vault", api, my, me, S={}, tab="vault", chatWith=null, year="All", timer, loadedAt=0, lastTab="";
 const seen = k => {try{return +localStorage.getItem("seen:"+my+":"+k)||0;}catch(e){return 0;}};
 const mark = k => {try{localStorage.setItem("seen:"+my+":"+k,Date.now());}catch(e){}};
-const go = (t,extra) => async()=>{if(t!=="inbox")find="";tab=t;chatWith=extra||null;close();await render(Date.now()-loadedAt<30000);if(t!=="chat")scrollTo(0,0);};
+const go = (t,extra) => async()=>{if(t==="activity")cameFrom=tab;if(t!=="inbox")find="";tab=t;chatWith=extra||null;close();await render(Date.now()-loadedAt<30000);if(t!=="chat")scrollTo(0,0);};
 async function load(){
   const names=["profiles","posts","likes","stories","notes","friendships","blocks","messages"];
   const rows=await Promise.all(names.map(t=>api.list(t)));
@@ -434,15 +462,23 @@ async function load(){
 const unread = id => S.messages.some(m=>m.sender===id&&new Date(m.created_at)>seen("chat"+id));
 function events(){
   const out=[], own=new Map(S.posts.filter(p=>p.user_id===my).map(p=>[p.id,p]));
-  S.friendships.filter(f=>f.status==="pending"&&f.addressee===my).forEach(f=>out.push({user:f.requester,text:"sent you a friend request",at:f.created_at,to:"explore"}));
-  S.likes.filter(l=>own.has(l.post_id)&&l.user_id!==my).forEach(l=>out.push({user:l.user_id,text:"witnessed "+own.get(l.post_id).title,at:l.created_at,to:"profile"}));
+  for(const f of S.friendships){
+    if(f.status==="pending"&&f.addressee===my)out.push({user:f.requester,text:"sent you a request",at:f.created_at,request:true});
+    if(f.status==="accepted")out.push({user:f.requester===my?f.addressee:f.requester,text:"started following you",at:f.accepted_at||f.created_at});
+  }
+  S.likes.filter(l=>own.has(l.post_id)&&l.user_id!==my).forEach(l=>out.push({user:l.user_id,text:"witnessed "+own.get(l.post_id).title,at:l.created_at}));
   return out.filter(e=>!S.blocked.includes(e.user)).sort((a,b)=>new Date(b.at||0)-new Date(a.at||0));
 }
 const news = () => events().some(e=>new Date(e.at||0)>seen("activity"));
 async function activity(){
-  mark("activity");let h="";
-  for(const e of events().slice(0,40)){const p=who(e.user);h+=btn(`<span class="row">${await avatar(p)}<span class="grow"><b>${esc(p.username)}</b> ${esc(e.text)}<div class="mute">${e.at?day(e.at):""}</div></span></span>`,go(e.to),"card tap");}
-  return head("",backBtn(go("home")),"Activity")+`<div class="pad">${h||`<p class="mute">Nothing new yet.</p>`}</div>`;
+  mark("activity");let h="";const home_=TABS.some(v=>v[0]===cameFrom)?cameFrom:"home";
+  for(const e of events().slice(0,60)){
+    const p=who(e.user), open=()=>person_page(e.user);
+    const act=e.request?label(btn(svg("yes"),async()=>{await api.set("friendships",{requester:e.user,addressee:my},{status:"accepted"});await render();},"iconbtn yes"),"Accept")
+      +label(btn(svg("no"),async()=>{await api.del("friendships",{requester:e.user,addressee:my});await render();},"iconbtn"),"Decline"):"";
+    h+=`<div class="mrow">${btn(await avatar(p),open,"","Profile of "+esc(p.username))}<div class="grow">${btn(esc(p.username),open,"nm")} ${esc(e.text)}<div class="mute">${e.at?day(e.at):""}</div></div>${act}</div>`;
+  }
+  return head("",backBtn(go(home_)))+`<div class="pad">${h||`<p class="mute">Nothing new yet.</p>`}</div>`;
 }
 const who = id => S.profiles.find(p=>p.id===id)||{id,username:"someone"};
 async function avatar(p,cls=""){return p.avatar?`<img class="av ${cls}" src="${esc(await api.url(p.avatar))}" alt="">`:`<span class="av ${cls}">${esc(p.username[0].toUpperCase())}</span>`;}
@@ -450,37 +486,86 @@ const head = (right="",left="",sub="") => `<header><span class="row">${left}</sp
 const mine = () => S.friends.concat(my);
 
 const TABS=[["vault","","Promises"],["profile","","Biography"],["home","","Circle"]];
-let touch=null, glideAt="", drag=null, dragged=false;
-/* press on the pill, slide, and let go on the icon you want */
-function slot(x){
-  const r=$("nav").getBoundingClientRect(), w=(r.width-14)/TABS.length;
-  const left=Math.max(0,Math.min(x-r.left-7-w/2,w*(TABS.length-1)));
-  return {left,w,i:Math.round(left/w)};
-}
+let glideAt="", drag=null, dragged=false, peeking=false, swipe=null, cache={}, warmed=0;
+const SCREENS=()=>({home,explore,inbox,profile,vault,drafts,chat,activity});
+const tabAt=()=>TABS.findIndex(v=>v[0]===tab);
 const paintNav=i=>[...$("nav").querySelectorAll("button")].forEach((b,k)=>b.classList.toggle("on",k===i));
-$("nav").addEventListener("pointerdown",e=>{drag={x:e.clientX,id:e.pointerId,moved:false,i:-1};dragged=false;});
+/* keep the other two pages ready, so they are there the moment you slide */
+async function warm(){
+  if(warmed===loadedAt&&TABS.every(([t])=>cache[t]))return;
+  warmed=loadedAt;
+  for(const [t] of TABS)if(t!==tab)try{cache[t]=await SCREENS()[t]();}catch(e){console.warn(e);}
+}
+function peekStart(){
+  const i=tabAt();if(i<0||peeking)return;peeking=true;
+  const top=scrollY;
+  $("pager").innerHTML=`<div id="track">${TABS.map(([t],k)=>`<section><div${k===i?` style="margin-top:-${top}px"`:""}>${cache[t]||head()}</div></section>`).join("")}</div>`;
+  $("track").style.transform=`translateX(${-i*100}%)`;
+  $("pager").style.display="block";$("app").style.visibility="hidden";
+}
+function peekMove(pos){
+  if(!peeking)return;
+  $("track").style.transform=`translateX(${-pos*100}%)`;
+  const g=$("glide");if(g)g.style.transform=`translateX(${pos*100}%)`;
+  paintNav(Math.round(pos));
+}
+function peekHide(){$("pager").style.display="none";$("pager").innerHTML="";$("app").style.visibility="";peeking=false;}
+function peekEnd(i){
+  if(!peeking)return;
+  const track=$("track"), g=$("glide");
+  track.style.transition="transform .22s ease-out";track.style.transform=`translateX(${-i*100}%)`;
+  if(g){g.style.transition="";g.style.transform=`translateX(${i*100}%)`;}
+  paintNav(i);
+  setTimeout(()=>run(async()=>{
+    try{if(TABS[i][0]!==tab){tab=lastTab=glideAt=TABS[i][0];find="";await render(true);scrollTo(0,0);}}
+    finally{peekHide();}
+  }),230);
+}
+/* press on the pill and slide: the pages follow */
+$("nav").addEventListener("pointerdown",e=>{if(peeking)return;drag={x:e.clientX,id:e.pointerId,moved:false,i:-1,pos:0};dragged=false;});
 $("nav").addEventListener("pointermove",e=>{
   if(!drag||e.pointerId!==drag.id)return;
-  if(!drag.moved){if(Math.abs(e.clientX-drag.x)<6)return;drag.moved=true;$("nav").classList.add("drag");try{$("nav").setPointerCapture(e.pointerId);}catch(x){}}
-  const s=slot(e.clientX), g=$("glide");
-  if(g)g.style.transform=`translateX(${s.left/s.w*100}%)`;
-  if(s.i!==drag.i){drag.i=s.i;paintNav(s.i);try{navigator.vibrate?.(8);}catch(x){}}
+  if(!drag.moved){if(Math.abs(e.clientX-drag.x)<6)return;drag.moved=true;$("nav").classList.add("drag");try{$("nav").setPointerCapture(e.pointerId);}catch(x){}peekStart();}
+  const r=$("nav").getBoundingClientRect(), w=(r.width-14)/TABS.length;
+  drag.pos=Math.max(0,Math.min((e.clientX-r.left-7)/w-.5,TABS.length-1));
+  if(peeking)peekMove(drag.pos);
+  const i=Math.round(drag.pos);
+  if(i!==drag.i){drag.i=i;try{navigator.vibrate?.(8);}catch(x){}}
 });
 function endDrag(e){
   if(!drag||e.pointerId!==drag.id)return;
-  const moved=drag.moved;drag=null;$("nav").classList.remove("drag");
-  if(!moved)return;
+  const d=drag;drag=null;$("nav").classList.remove("drag");
+  if(!d.moved)return;
   dragged=true;setTimeout(()=>dragged=false,50);
-  const i=e.type==="pointerup"?slot(e.clientX).i:TABS.findIndex(v=>v[0]===tab);
-  const g=$("glide");if(g&&i>=0)g.style.transform=`translateX(${i*100}%)`;
-  paintNav(i);
-  if(i>=0&&TABS[i][0]!==tab)run(go(TABS[i][0]));
+  const i=e.type==="pointerup"?Math.round(d.pos):tabAt();
+  if(peeking)peekEnd(i);
+  else if(e.type==="pointerup")run(go(TABS[i][0]));
 }
 $("nav").addEventListener("pointerup",endDrag);$("nav").addEventListener("pointercancel",endDrag);
-$("nav").addEventListener("click",e=>{if(dragged){e.stopPropagation();e.preventDefault();}},true);
-$("app").addEventListener("touchstart",e=>{const t=e.touches[0];touch=e.touches.length>1||t.clientX<24||t.clientX>innerWidth-24||e.target.closest(".hold,.chips,.photos,input,textarea,select,iframe")?null:[t.clientX,t.clientY];},{passive:true});
-$("app").addEventListener("touchend",e=>{if(!touch||!me||$("nav").hidden)return;const t=e.changedTouches[0],x=t.clientX-touch[0],y=t.clientY-touch[1];touch=null;
-  const i=TABS.findIndex(v=>v[0]===tab);if(i<0||Math.abs(x)<70||Math.abs(x)<2*Math.abs(y))return;const next=TABS[i+(x<0?1:-1)];if(next)run(go(next[0]));},{passive:true});
+$("nav").addEventListener("click",e=>{if(dragged||peeking){e.stopPropagation();e.preventDefault();}},true);
+/* rows that really scroll sideways keep the swipe for themselves */
+const sideways=el=>{const r=el.closest(".chips,.stories,.photos,.notes");return !!r&&r.scrollWidth>r.clientWidth+4;};
+$("app").addEventListener("touchstart",e=>{
+  const t=e.touches[0];
+  swipe=peeking||!me||$("nav").hidden||tabAt()<0||e.touches.length>1||t.clientX<24||t.clientX>innerWidth-24||e.target.closest(".hold,input,textarea,select,iframe,audio")||sideways(e.target)?null:{x:t.clientX,y:t.clientY,on:false,dx:0};
+},{passive:true});
+$("app").addEventListener("touchmove",e=>{
+  if(!swipe)return;
+  const t=e.touches[0], dx=t.clientX-swipe.x, dy=t.clientY-swipe.y;
+  if(!swipe.on){
+    if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){swipe=null;return;}
+    if(Math.abs(dx)<12||Math.abs(dx)<1.5*Math.abs(dy))return;
+    swipe.on=true;swipe.i=tabAt();peekStart();
+  }
+  e.preventDefault();swipe.dx=dx;
+  peekMove(Math.max(0,Math.min(swipe.i-dx/innerWidth,TABS.length-1)));
+},{passive:false});
+function endSwipe(e){
+  const w=swipe;swipe=null;if(!w||!w.on)return;
+  const next=e.type==="touchend"&&Math.abs(w.dx)>60?w.i+(w.dx<0?1:-1):w.i;
+  peekEnd(Math.max(0,Math.min(next,TABS.length-1)));
+}
+$("app").addEventListener("touchend",endSwipe,{passive:true});$("app").addEventListener("touchcancel",endSwipe,{passive:true});
 
 async function render(cached){
   cancelRec();
@@ -489,10 +574,11 @@ async function render(cached){
   if(!my){$("nav").hidden=$("add").hidden=true;return signIn();}
   if(!cached)await load();
   if(!me){$("nav").hidden=$("add").hidden=true;return welcome();}
-  const screens={home,explore,inbox,profile,vault,drafts,chat,activity};
-  const html=await screens[tab]();
+  const shown=tab, html=await SCREENS()[tab]();
+  if(shown!==tab)return;
+  if(TABS.some(v=>v[0]===tab))cache[tab]=html;
   const order=TABS.map(t=>t[0]), a=order.indexOf(lastTab), b=order.indexOf(tab);
-  const move=tab===lastTab?"":a<0||b<0?"fade":b>a?"inR":"inL";
+  const move=peeking||tab===lastTab?"":a<0||b<0?"fade":b>a?"inR":"inL";
   $("app").innerHTML=(LIVE?"":`<div class="mute pad">Practice mode: sample people, saved only on this device, no 7-day wait.</div>`)+`<div class="${move}">${html}</div>`;
   lastTab=tab;
   $("nav").hidden=false;
@@ -503,8 +589,9 @@ async function render(cached){
   $("nav").innerHTML=nav;
   if(at>=0){const g=$("glide");g.getBoundingClientRect();g.style.transform=`translateX(${at*100}%)`;}
   glideAt=tab;
+  setTimeout(()=>run(warm),50);
   // live app: check for new things every 20 seconds
-  if(LIVE&&tab!=="chat")timer=setInterval(()=>run(async()=>{if(document.hidden||holding||$("sheet").style.display==="flex"||document.activeElement?.tagName==="INPUT")return;const sig=()=>events().length+":"+S.messages.length+":"+S.posts.length;const before=sig();await load();if(sig()!==before)await render(true);}),20000);
+  if(LIVE&&tab!=="chat")timer=setInterval(()=>run(async()=>{if(document.hidden||holding||peeking||drag||swipe||$("sheet").style.display==="flex"||document.activeElement?.tagName==="INPUT")return;const sig=()=>events().map(e=>e.user+e.text).join()+":"+S.messages.length+":"+S.posts.length;const before=sig();await load();if(sig()!==before)await render(true);}),20000);
   if(tab==="chat"){scrollTo(0,document.body.scrollHeight);if(LIVE)timer=setInterval(()=>run(messages),4000);}
 }
 
@@ -594,6 +681,32 @@ async function notifications(){
 const ping=to=>{if(LIVE)api.push({action:"send",to}).catch(e=>console.warn(e));};
 navigator.serviceWorker?.addEventListener("message",e=>{if(e.data?.chat&&me)run(go("chat",e.data.chat));});
 
+/* ---------- photo viewer ---------- */
+function viewPhoto(src){
+  const box=$("zoom");
+  box.innerHTML=btn(svg("back"),()=>{box.style.display="none";box.innerHTML="";},"back","Back")+`<img src="${esc(src)}" alt="Photo">`;
+  box.style.display="block";
+  const img=box.querySelector("img"), pts=new Map();
+  let k=1,x=0,y=0,from=null,lastTap=0;
+  const draw=()=>{if(k<=1){k=1;x=0;y=0;}img.style.transform=`translate(${x}px,${y}px) scale(${k})`;};
+  const grip=()=>{const p=[...pts.values()], a=p[0], b=p[1]||p[0];return {cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y),k,x,y};};
+  img.onpointerdown=e=>{
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});try{img.setPointerCapture(e.pointerId);}catch(z){}
+    if(pts.size===1){if(Date.now()-lastTap<300){k=k>1?1:2.5;x=0;y=0;draw();}lastTap=Date.now();}
+    from=grip();
+  };
+  img.onpointermove=e=>{
+    if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    const now=grip();
+    if(pts.size>1&&from.d)k=Math.max(1,Math.min(from.k*now.d/from.d,4));
+    x=from.x+now.cx-from.cx;y=from.y+now.cy-from.cy;draw();
+  };
+  img.onpointerup=img.onpointercancel=e=>{pts.delete(e.pointerId);if(pts.size)from=grip();};
+}
+document.addEventListener("click",e=>{const i=e.target.closest(".photos img,[data-zoom]");if(i)viewPhoto(i.src);});
+["gesturestart","gesturechange"].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
+document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
+
 /* ---------- stories and notes ---------- */
 async function bubbles(){
   const stories=S.stories.filter(x=>fresh(x)&&mine().includes(x.user_id));
@@ -661,7 +774,7 @@ async function card(p){
 async function cards(list){let h="";for(const p of list)h+=await card(p);return h;}
 async function home(){
   const sealed=await api.sealed();
-  const bar=btn(svg("search"),go("explore"),"","Find friends")+btn(S.friends.some(unread)?`<span class="dot">${svg("chat")}</span>`:svg("chat"),go("inbox"),"","Messages");
+  const bar=btn(svg("search"),go("explore"),"","Find friends")+btn(news()?`<span class="dot">${svg("bell")}</span>`:svg("bell"),go("activity"),"","Activity")+btn(S.friends.some(unread)?`<span class="dot">${svg("chat")}</span>`:svg("chat"),go("inbox"),"","Messages");
   const posts=S.posts.filter(p=>S.friends.includes(p.user_id));
   return head(bar)+await bubbles()+`<div class="pad"><h2 class="title">Your circle</h2><p class="mute">Only promises your friends have kept.</p>
     ${sealed.slice(0,3).map(x=>`<p class="mute">@${esc(who(x.user_id).username)} has a sealed promise from ${day(x.created_at)}.</p>`).join("")}</div>`
@@ -793,7 +906,7 @@ async function inbox(){
   for(const id of S.friends){const p=who(id),last=all.filter(m=>[m.sender,m.recipient].includes(id)).pop();
     rows+=`<div class="mrow" data-name="${esc(p.username)}">${btn(await avatar(p),()=>person_page(id),"","Profile of "+esc(p.username))}${btn(`<span class="row"><span class="grow"><b>${esc(p.username)}</b><div class="mute">${last?esc(last.body.slice(0,60)):"Say hello"}</div></span>${unread(id)?`<span class="dot"></span>`:""}</span>`,go("chat",id),"card tap")}</div>`;}
   setTimeout(()=>run(filter),0);
-  return head("",backBtn(go("home")),"Messages")+`<div class="pad"><input id="ms" class="find" type="search" placeholder="Search" value="${esc(find)}" autocomplete="off">
+  return head("",backBtn(go("home")))+`<div class="pad"><input id="ms" class="find" type="search" placeholder="Search" value="${esc(find)}" autocomplete="off">
     ${LIVE&&!(typeof Notification!=="undefined"&&Notification.permission==="granted")?btn("Turn on message notifications",enablePush,"btn alt wide"):""}<div class="notes">${top}</div>${rows||`<p class="mute">Search a username above to add friends and message them.</p>`}<div id="found"></div></div>`;
 }
 async function filter(){
@@ -807,7 +920,11 @@ async function filter(){
   $("found").innerHTML=h?`<h2>More people</h2>${h}`:none?`<p class="mute">No one found.</p>`:"";
 }
 document.addEventListener("input",e=>{if(e.target.id==="ms")run(filter);});
-async function bubble(m){return `<div class="${m.sender===my?"me":""}">${m.voice?await voice(m.voice):esc(m.body)}</div>`;}
+async function bubble(m){
+  const mine=m.sender===my?"me":"";
+  if(m.photo)return `<div class="${mine} pic"><img src="${esc(await api.url(m.photo))}" alt="Shared photo" data-zoom></div>`;
+  return `<div class="${mine}">${m.voice?await voice(m.voice):esc(m.body)}</div>`;
+}
 async function messages(){
   const all=await api.list("messages"), box=$("chat");if(!box)return;
   let html="";for(const m of all.filter(m=>[m.sender,m.recipient].includes(chatWith)))html+=await bubble(m);
@@ -821,7 +938,7 @@ async function chat(){
   return head(btn(svg("flag"),async()=>{await api.add("reports",{target_user:p.id,what:"chat"});toast("Reported. Thank you.");},"","Report"),backBtn(go("inbox")))
     +btn(`${await avatar(p)}<b>${esc(p.username)}</b>`,()=>person_page(p.id),"who","View profile")
     +`<div class="chat" id="chat"></div>
-    ${friend?`<div class="send">${mic}<input id="tx" maxlength="1000" placeholder="Message…">${btn("Send",async()=>{const t=$("tx").value.trim();if(!t)return;const to=chatWith;await api.add("messages",{recipient:to,body:t});ping(to);$("tx").value="";await messages();},"btn")}</div>`:`<p class="mute pad">You can only message friends.</p>`}`;
+    ${friend?`<div class="send"><label aria-label="Send a photo">${svg("camera")}<input class="hidefile" id="cf" type="file" accept="image/*"></label>${mic}<input id="tx" maxlength="1000" placeholder="Message…">${btn("Send",async()=>{const t=$("tx").value.trim();if(!t)return;const to=chatWith;await api.add("messages",{recipient:to,body:t});ping(to);$("tx").value="";await messages();},"btn")}</div>`:`<p class="mute pad">You can only message friends.</p>`}`;
 }
 
 /* ---------- profile ---------- */
@@ -874,7 +991,7 @@ function recap(all){
 const item=(ic,text,fn,cls="")=>btn(`${svg(ic)}<span class="grow">${text}</span>`,fn,"item "+cls);
 function settings(){
   page("Settings",item("user","Account",account)+item("lock","Privacy",privacy)+item("bell","Notifications",notifications)+item("sun","Appearance",appearance)+item("info","Information",about)
-    +item("out","Sign out",async()=>{try{await disablePush();}catch(e){}await api.signOut();tab="vault";close();await render();}));
+    +item("out","Sign out",async()=>{try{await disablePush();}catch(e){}await api.signOut();cache={};tab="vault";close();await render();}));
 }
 async function account(){
   const i=await api.info();
@@ -897,7 +1014,7 @@ $("add").innerHTML=`<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>`
 run(async()=>{api=LIVE?live():practice();
   // any change makes the next screen load fresh data
   for(const k of ["add","set","del","complete","postVoice"]){const f=api[k].bind(api);api[k]=async(...a)=>{await f(...a);loadedAt=0;};}
-  await new Promise(r=>setTimeout(r,Math.max(0,1200-(performance.now()))));
+  await new Promise(r=>setTimeout(r,Math.max(0,900-performance.now())));
   const from=new URLSearchParams(location.search).get("chat");
   if(from){tab="chat";chatWith=from;history.replaceState(null,"",location.pathname);}
   await render();
