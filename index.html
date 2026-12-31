@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Kept</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Fraunces:ital,wght@1,500&display=swap">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <style>
 :root{--bg:#fff;--soft:#f2f4f2;--ink:#0b0f0c;--mute:#6c756f;--line:#e4e8e5;--acc:#15803d;--on:#fff;--gold:#9a6b00}
@@ -191,11 +191,72 @@ input,textarea,select{font-size:16px}
 .chat div.pic{padding:4px;background:none}.chat .pic img{display:block;width:220px;height:220px;object-fit:cover;border-radius:16px;cursor:pointer}
 .send label{display:flex;align-items:center;padding:8px;cursor:pointer}
 .photos img{cursor:pointer}
-#app{min-height:100vh;min-height:100dvh}
+#app{min-height:100vh;min-height:100dvh;position:relative}
+header h1,.splash .big{font:italic 500 28px "Fraunces",Georgia,serif}
+.splash .big{font-size:36px}
+nav{width:min(230px,calc(100% - 100px))}
+nav button{padding:8px 0}nav button svg{width:22px;height:22px}
+body[data-bar=center] nav{left:50%;transform:translateX(-50%);width:min(220px,calc(100% - 150px))}
+body[data-bar=right] nav{left:auto;right:12px}
+body[data-bar=right] #add{right:auto;left:14px}
+.send{bottom:env(safe-area-inset-bottom);padding-bottom:12px;align-items:center}
+.send input{min-width:0}
+.chat{padding-bottom:90px}
+.chat div.me{background:var(--chat,var(--acc));color:var(--chat-ink,var(--on))}
+.chat div[data-mid]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.chat .pic img{-webkit-touch-callout:none}
+.chat p.status{align-self:flex-end;margin:0;font-size:12px;color:var(--mute);background:var(--bg);border-radius:10px;padding:1px 8px}
+.chat p.status:empty{display:none}
+#wall{position:fixed;inset:0;z-index:-1;display:none;background-size:cover;background-position:center}
+.swatches{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 16px}
+.swatches button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);padding:0}
+.swatches button.on{border:3px solid var(--ink)}
+.notes{align-items:flex-end;padding:20px 2px 10px}
+.notes .note{position:static;display:flex;flex-direction:column;align-items:center;-webkit-line-clamp:none;max-width:92px;margin-bottom:-8px;z-index:1;overflow:hidden}
+.note .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:normal}
+.note .s{display:flex;align-items:center;gap:3px;max-width:74px;color:var(--mute);white-space:nowrap;overflow:hidden}
+.note .s svg{width:11px;height:11px;flex:none}
+.notebig{margin:auto;width:100%;padding:24px;text-align:center}
+.notebig .av{width:128px;height:128px;font-size:44px}
+.notebig .words{font:400 30px/1.25 var(--serif);margin:20px 0;overflow-wrap:anywhere}
+.pillsong{display:flex;align-items:center;gap:8px;margin:12px 0}
+.pillsong button{display:flex;align-items:center;gap:8px;min-width:0;border:1px solid var(--line);border-radius:30px;padding:7px 14px;font-weight:500}
+.pillsong .ic svg{width:14px;height:14px;fill:currentColor}
+.pillsong .pname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pillsong a{color:var(--mute);text-decoration:none;padding:6px}
+.actions{display:flex;gap:6px;margin:10px 0}.actions button{flex:1;margin:0;padding:10px 4px}
+.line{border-left:2px solid var(--acc);margin-left:9px;padding:2px 0 2px 16px}
+.line .card{margin:0 0 10px}
+.line .card::before{left:-26px;background:var(--acc);color:var(--on)}
+.line .kept{color:var(--acc)}
+.sealedline{margin-left:9px;padding:12px 0 6px 16px;border-left:2px dashed var(--mute)}
+.sealedline .card{background:none;border:1px solid var(--line);margin:0 0 10px}
+.cm{display:flex;align-items:flex-start;gap:8px;padding:8px 0}.cm .grow{overflow-wrap:anywhere}
+.end{text-align:center;padding:22px 14px}
+.vn{display:flex;align-items:center;gap:10px;min-width:190px;white-space:normal}
+.vn button{width:34px;height:34px;padding:0;border-radius:50%;background:var(--ink);flex:none;position:relative}
+.vn button::after{content:"";position:absolute;left:13px;top:10px;border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent var(--bg)}
+.vn button[data-on]::after{left:12px;width:10px;height:14px;border-width:0 3px;border-color:var(--bg)}
+.vn i{flex:1;height:3px;border-radius:3px;background:color-mix(in srgb,currentColor 30%,transparent);overflow:hidden}
+.vn i b{display:block;height:100%;width:0;background:currentColor}
+.vn small{font-size:12px;font-variant-numeric:tabular-nums}
+.post .vn,#sheet .vn{margin:10px 0}
+.chat .pic img{display:block;width:220px;height:260px;max-width:100%;object-fit:cover;background:var(--soft)}
+.thread{position:relative;padding-left:30px;margin-top:8px}
+.thread::before{content:"";position:absolute;left:9px;top:0;bottom:0;border-left:2px solid var(--acc)}
+.thread.waiting::before{border-left:2px dashed var(--mute)}
+.thread>.promise,.thread>.post{position:relative;border:0;background:var(--soft);border-radius:4px 20px 20px 20px;margin:0 0 22px;padding:16px}
+.thread>.promise::before,.thread>.post::before{content:"";position:absolute;left:-27px;top:18px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--mute)}
+.thread>.post::before{background:var(--acc);border-color:var(--acc)}
+.thread>.promise::after,.thread>.post::after{content:"";position:absolute;left:-13px;top:23px;width:13px;border-top:2px solid var(--line)}
+.thread .post .line{border:0;margin:0;padding:0}
+.thread .post .row{padding:4px 0}
+.thread .hold{border-color:var(--acc);color:var(--acc)}.thread .hold i{background:var(--acc)}
+.comment{display:inline-flex;align-items:center;gap:6px;margin-top:4px}.comment svg{width:16px;height:16px}
 </style>
 </head>
 <body>
-<div id="msg" role="status"></div>
+<div id="wall"></div><div id="msg" role="status"></div>
 <div id="app"><div class="splash draw"><svg class="mark" viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="18"/><path d="M20 37l11 11 21-23"/></svg><div class="after"><div class="big">Kept</div></div></div></div>
 <div id="pager" aria-hidden="true"></div>
 <div id="zoom"></div>
@@ -240,7 +301,10 @@ const icon = {
  play:'<path d="M8 5l11 7-11 7z"/>', pause:'<path d="M8 5v14M16 5v14"/>',
  music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
  text:'<path d="M5 6h14M12 6v13"/>', trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
- flag:'<path d="M5 21V4h13l-3 4 3 4H5"/>', sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+ flag:'<path d="M5 21V4h13l-3 4 3 4H5"/>', thread:'<path d="M12 2v3M12 10v4M12 19v3"/><circle cx="12" cy="7.500" r="2.500"/><circle cx="12" cy="16.500" r="2.500"/>',
+ eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', brush:'<path d="M12 3a9 9 0 100 18c1.500 0 2-1 2-2s-1-1.500-1-2.500 1-1.500 2-1.500h2a4 4 0 004-4c0-4.500-4-8-9-8z"/><path d="M7.500 11h.01M10 7.500h.01M15 7.500h.01"/>',
+ comment:'<path d="M21 12a8 8 0 01-8 8H4l2-3a8 8 0 1115-5z"/>',
+ bar:'<rect x="3" y="14" width="18" height="7" rx="3.500"/><path d="M8 17.500h.01M12 17.500h.01M16 17.500h.01"/>', sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
  lock:'<path d="M5 11h14v10H5zM8 11V7a4 4 0 018 0v4"/>', info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
  out:'<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9"/>', check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>', note:'<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/>', camera:'<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>'
@@ -261,7 +325,7 @@ const full = html => {clearTimeout(storyTimer);stopSong();$("sheet").className="
 const backBtn = fn => btn(svg("back"),fn,"back","Back");
 const page = (title,html,back=close) => {clearTimeout(storyTimer);stopSong();$("sheet").className="page";$("box").innerHTML=`<header><span class="row">${backBtn(back)}</span><h1>Kept</h1><span></span></header>${title?`<h2 class="sub">${title}</h2>`:""}<div class="pad">${html}</div>`;$("sheet").style.display="flex";$("box").scrollTop=0;};
 const audio=typeof Audio==="function"?new Audio():null;
-function stopSong(){try{audio&&!audio.paused&&audio.pause();}catch(e){}document.querySelectorAll(".play").forEach(b=>{b.innerHTML=svg("play");delete b.dataset.on;});}
+function stopSong(){try{audio&&!audio.paused&&audio.pause();}catch(e){}document.querySelectorAll(".play").forEach(b=>{(b.querySelector(".ic")||b).innerHTML=svg("play");delete b.dataset.on;});}
 let storyTimer;
 const close = () => {cancelRec();clearTimeout(storyTimer);stopSong();$("sheet").style.display="none";$("box").innerHTML="";};
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")close();});
@@ -288,6 +352,12 @@ async function shrink(file){
   return new Promise(r=>c.toBlob(r,"image/jpeg",.8));
 }
 document.addEventListener("change",e=>{const i=e.target;if(i.type!=="file")return;run(async()=>{
+  if(i.id==="wp"){
+    const file=i.files[0];if(!file)return;
+    const blob=await shrink(file);
+    const data=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob);});
+    saveStyle(chatWith,{photo:data,wall:""});close();return;
+  }
   if(i.id==="cf"){
     const file=i.files[0], to=chatWith;if(!file)return;i.value="";toast("Sending photo…");
     const path=await api.upload(await shrink(file));
@@ -315,7 +385,8 @@ async function record(button,done){
     if(!r.discard)run(()=>done(new Blob(parts,{type:(type||r.mimeType||"audio/webm").split(";")[0]})));};
   r.start();button.classList.add("rec");toast("Recording. Tap the mic again to stop.");
 }
-const voice=async path=>path?`<audio controls preload="metadata" src="${esc(await api.url(path))}"></audio>`:"";
+const voicePlayer=url=>`<span class="vn"><button type="button" data-voice="${esc(url)}" aria-label="Play voice note"></button><i><b></b></i><small>0:00</small></span>`;
+const voice=async path=>path?voicePlayer(await api.url(path)):"";
 
 /* ---------- songs: 30-second previews from Apple's free search ---------- */
 let song="";
@@ -375,7 +446,14 @@ function songRow(value){
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-song]");if(!b||!audio)return;
   const playing=!!b.dataset.on;stopSong();if(playing)return;
-  audio.src=b.dataset.song;audio.onended=stopSong;b.dataset.on=1;b.innerHTML=svg("pause");audio.play()?.catch(()=>{stopSong();toast("Couldn't play this preview");});});
+  audio.src=b.dataset.song;audio.onended=stopSong;b.dataset.on=1;(b.querySelector(".ic")||b).innerHTML=svg("pause");audio.play()?.catch(()=>{stopSong();toast("Couldn't play this preview");});});
+
+function songPill(value){
+  let preview="",name="";try{[preview,name]=JSON.parse(decodeURIComponent(value.split("#kept=")[1]));}catch(e){}
+  const link=(value||"").split("#kept=")[0];
+  if(!apple(preview)||!apple(link))return songRow(value);
+  return `<div class="pillsong">${btn(`<span class="ic">${svg("play")}</span><span class="pname">${esc(name)}</span>`,()=>{},"play","Play song").replace("<button",`<button data-song="${esc(preview)}"`)}<a href="${esc(link)}" target="_blank" rel="noopener" aria-label="Open in Apple Music">↗</a></div>`;
+}
 
 /* ---------- data: practice (this device) or live (Supabase) ---------- */
 const art = (c,t) => "data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><rect width="600" height="600" fill="${c}"/><text x="300" y="315" font-size="42" text-anchor="middle" fill="#fff">${t}</text></svg>`);
@@ -390,6 +468,7 @@ function practice(){
     messages:[{id:"m1",sender:"asha",recipient:"me",body:"What goal are you working on?",created_at:ago(.1)}],
     friendships:[{requester:"asha",addressee:"me",status:"accepted"},{requester:"ravi",addressee:"me",status:"pending"}],
     likes:[],checkins:[],drafts:[],blocks:[],reports:[]};
+  db.comments=db.comments||[];db.hidden_messages=db.hidden_messages||[];
   const save=()=>{try{localStorage.setItem("kept2",JSON.stringify(db));}catch(e){toast("This device is out of practice space");}};
   const hit=(r,m)=>Object.entries(m).every(([k,v])=>r[k]===v);
   const id=()=>Math.random().toString(36).slice(2);
@@ -400,6 +479,7 @@ function practice(){
     async set(t,m,patch){db[t].filter(r=>hit(r,m)).forEach(r=>Object.assign(r,patch));save();},
     async del(t,m){db[t]=db[t].filter(r=>!hit(r,m));save();},
     async complete(g,story,photos,music,visibility){db.posts.push({id:id(),user_id:"me",goal_id:g.id,title:g.title,category:g.category,written_at:g.created_at,done_at:g.kept_at||new Date().toISOString(),story,photos,music,visibility});const mine=db.goals.find(x=>x.id===g.id);if(mine&&!mine.kept_at)mine.kept_at=new Date().toISOString();save();},
+    async read(from){db.messages.filter(m=>m.sender===from&&m.recipient==="me"&&!m.read_at).forEach(m=>m.read_at=new Date().toISOString());save();},
     async info(){return {email:"Practice mode",joined:"",picture:""};},
     async sealed(){return db.friendships.some(f=>f.status==="accepted")?[{user_id:"asha",created_at:ago(15)}]:[];},
     async songs(){return null;},
@@ -414,7 +494,7 @@ function live(){
   const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   const ok=r=>{if(r.error)throw r.error;return r.data;};
   const urls=new Map(); let my=null;
-  const order={posts:"done_at",goals:"created_at",checkins:"created_at",drafts:"created_at",messages:"created_at",stories:"created_at"};
+  const order={posts:"done_at",goals:"created_at",checkins:"created_at",drafts:"created_at",messages:"created_at",stories:"created_at",comments:"created_at"};
   sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY")setTimeout(()=>sheet(`<h2>New password</h2><input id="np" type="password">${btn("Save",async()=>{ok(await sb.auth.updateUser({password:$("np").value}));close();},"btn wide")}`),0);});
   return {
     async uid(){my=(await sb.auth.getSession()).data.session?.user.id||null;return my;},
@@ -435,6 +515,7 @@ function live(){
     async push(body){return ok(await sb.functions.invoke("notify",{body}));},
     async savePush(sub){ok(await sb.rpc("save_push",{p_sub:sub}));},
     async dropPush(endpoint){ok(await sb.rpc("drop_push",{p_endpoint:endpoint}));},
+    async read(from){ok(await sb.rpc("mark_read",{p_from:from}));},
     async postVoice(goal,voice){ok(await sb.rpc("set_post_voice",{p_goal:goal,p_voice:voice}));},
     async url(p){const c=urls.get(p);if(c&&c.until>Date.now())return c.u;const u=ok(await sb.storage.from("photos").createSignedUrl(p,3600)).signedUrl;urls.set(p,{u,until:Date.now()+3e6});return u;},
     async unfile(paths){if(paths.length)ok(await sb.storage.from("photos").remove(paths));},
@@ -448,10 +529,15 @@ let cameFrom="vault", api, my, me, S={}, tab="vault", chatWith=null, year="All",
 const seen = k => {try{return +localStorage.getItem("seen:"+my+":"+k)||0;}catch(e){return 0;}};
 const mark = k => {try{localStorage.setItem("seen:"+my+":"+k,Date.now());}catch(e){}};
 const go = (t,extra) => async()=>{if(t==="activity")cameFrom=tab;if(t!=="inbox")find="";tab=t;chatWith=extra||null;close();await render(Date.now()-loadedAt<30000);if(t!=="chat")scrollTo(0,0);};
+const visible=list=>list.filter(m=>!S.hidden?.has(m.id));
+const needSql=()=>{if(!S.v5)throw new Error("This isn't switched on yet: run update4.sql");};
 async function load(){
   const names=["profiles","posts","likes","stories","notes","friendships","blocks","messages"];
   const rows=await Promise.all(names.map(t=>api.list(t)));
   names.forEach((t,i)=>S[t]=rows[i]);
+  try{const [c,h]=await Promise.all([api.list("comments"),api.list("hidden_messages")]);S.comments=c;S.hidden=new Set(h.map(x=>x.message_id));S.v5=true;}
+  catch(e){console.warn(e);S.comments=[];S.hidden=new Set();S.v5=false;}
+  S.messages=visible(S.messages);
   me=S.profiles.find(p=>p.id===my);
   S.blocked=S.blocks.filter(b=>b.blocker===my).map(b=>b.blocked);
   S.friends=S.friendships.filter(f=>f.status==="accepted").map(f=>f.requester===my?f.addressee:f.requester);
@@ -467,6 +553,7 @@ function events(){
     if(f.status==="accepted")out.push({user:f.requester===my?f.addressee:f.requester,text:"started following you",at:f.accepted_at||f.created_at});
   }
   S.likes.filter(l=>own.has(l.post_id)&&l.user_id!==my).forEach(l=>out.push({user:l.user_id,text:"witnessed "+own.get(l.post_id).title,at:l.created_at}));
+  S.comments.filter(c=>own.has(c.post_id)&&c.user_id!==my).forEach(c=>out.push({user:c.user_id,text:"commented on "+own.get(c.post_id).title,at:c.created_at,post:own.get(c.post_id)}));
   return out.filter(e=>!S.blocked.includes(e.user)).sort((a,b)=>new Date(b.at||0)-new Date(a.at||0));
 }
 const news = () => events().some(e=>new Date(e.at||0)>seen("activity"));
@@ -475,7 +562,7 @@ async function activity(){
   for(const e of events().slice(0,60)){
     const p=who(e.user), open=()=>person_page(e.user);
     const act=e.request?label(btn(svg("yes"),async()=>{await api.set("friendships",{requester:e.user,addressee:my},{status:"accepted"});await render();},"iconbtn yes"),"Accept")
-      +label(btn(svg("no"),async()=>{await api.del("friendships",{requester:e.user,addressee:my});await render();},"iconbtn"),"Decline"):"";
+      +label(btn(svg("no"),async()=>{await api.del("friendships",{requester:e.user,addressee:my});await render();},"iconbtn"),"Decline"):e.post?btn(svg("comment"),()=>comments(e.post),"iconbtn","Open comments"):"";
     h+=`<div class="mrow">${btn(await avatar(p),open,"","Profile of "+esc(p.username))}<div class="grow">${btn(esc(p.username),open,"nm")} ${esc(e.text)}<div class="mute">${e.at?day(e.at):""}</div></div>${act}</div>`;
   }
   return head("",backBtn(go(home_)))+`<div class="pad">${h||`<p class="mute">Nothing new yet.</p>`}</div>`;
@@ -485,7 +572,15 @@ async function avatar(p,cls=""){return p.avatar?`<img class="av ${cls}" src="${e
 const head = (right="",left="",sub="") => `<header><span class="row">${left}</span><h1>Kept</h1><span class="row">${right}</span></header>${sub?`<h2 class="sub">${sub}</h2>`:""}`;
 const mine = () => S.friends.concat(my);
 
-const TABS=[["vault","","Promises"],["profile","","Biography"],["home","","Circle"]];
+const TABS=[["vault","lock","Sealed"],["profile","thread","Thread"],["home","eye","Witnesses"]];
+const pref=(k,d)=>{try{return localStorage.getItem("pref:"+k)||d;}catch(e){return d;}};
+const setPref=(k,v)=>{try{localStorage.setItem("pref:"+k,v);}catch(e){}};
+function applyBar(){
+  const order=pref("order","vault,profile,home").split(",");
+  TABS.sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));
+  document.body.dataset.bar=pref("bar","left");
+}
+applyBar();tab=TABS.some(t=>t[0]===pref("start",""))?pref("start",""):"vault";
 let glideAt="", drag=null, dragged=false, peeking=false, swipe=null, cache={}, warmed=0;
 const SCREENS=()=>({home,explore,inbox,profile,vault,drafts,chat,activity});
 const tabAt=()=>TABS.findIndex(v=>v[0]===tab);
@@ -547,7 +642,7 @@ $("nav").addEventListener("click",e=>{if(dragged||peeking){e.stopPropagation();e
 const sideways=el=>{const r=el.closest(".chips,.stories,.photos,.notes");return !!r&&r.scrollWidth>r.clientWidth+4;};
 $("app").addEventListener("touchstart",e=>{
   const t=e.touches[0];
-  swipe=peeking||!me||$("nav").hidden||tabAt()<0||e.touches.length>1||t.clientX<24||t.clientX>innerWidth-24||e.target.closest(".hold,input,textarea,select,iframe,audio")||sideways(e.target)?null:{x:t.clientX,y:t.clientY,on:false,dx:0};
+  swipe=peeking||!me||$("nav").hidden||tabAt()<0||e.touches.length>1||t.clientX<28||t.clientX>innerWidth-24||e.target.closest(".hold,input,textarea,select,iframe,audio")||sideways(e.target)?null:{x:t.clientX,y:t.clientY,on:false,dx:0};
 },{passive:true});
 $("app").addEventListener("touchmove",e=>{
   if(!swipe)return;
@@ -567,11 +662,33 @@ function endSwipe(e){
 }
 $("app").addEventListener("touchend",endSwipe,{passive:true});$("app").addEventListener("touchcancel",endSwipe,{passive:true});
 
+/* pull from the left edge to go back */
+let edge=null;
+document.addEventListener("touchstart",e=>{
+  const t=e.touches[0];edge=null;if(e.touches.length>1||t.clientX>28)return;
+  const zoom=$("zoom").style.display==="block", open=$("sheet").style.display==="flex";
+  const el=zoom?$("zoom"):open?$("box"):$("app");
+  const back=zoom?el.querySelector(".back"):open?el.querySelector(".back"):el.querySelector("header .back");
+  if(back||open)edge={x:t.clientX,y:t.clientY,el,back,dx:0,on:false};
+},{passive:true});
+document.addEventListener("touchmove",e=>{
+  if(!edge)return;const t=e.touches[0], dx=t.clientX-edge.x, dy=t.clientY-edge.y;
+  if(!edge.on){if(Math.abs(dy)>10&&Math.abs(dy)>dx){edge=null;return;}if(dx<12)return;edge.on=true;if(edge.el!==$("zoom"))edge.el.style.position="relative";}
+  e.preventDefault();edge.dx=Math.max(0,dx);edge.el.style.left=edge.dx+"px";
+},{passive:false});
+function endEdge(e){
+  const g=edge;edge=null;if(!g||!g.on)return;
+  const leave=e.type==="touchend"&&g.dx>innerWidth*.35;
+  g.el.style.transition="left .18s ease-out";g.el.style.left=leave?"100%":"0px";
+  setTimeout(()=>{g.el.style.transition="";g.el.style.left="";if(leave){g.back?g.back.click():close();}},190);
+}
+document.addEventListener("touchend",endEdge,{passive:true});document.addEventListener("touchcancel",endEdge,{passive:true});
+
 async function render(cached){
   cancelRec();
   clearInterval(timer); stopSong();
   my=await api.uid();
-  if(!my){$("nav").hidden=$("add").hidden=true;return signIn();}
+  if(!my){wall(null);$("nav").hidden=$("add").hidden=true;return signIn();}
   if(!cached)await load();
   if(!me){$("nav").hidden=$("add").hidden=true;return welcome();}
   const shown=tab, html=await SCREENS()[tab]();
@@ -581,17 +698,18 @@ async function render(cached){
   const move=peeking||tab===lastTab?"":a<0||b<0?"fade":b>a?"inR":"inL";
   $("app").innerHTML=(LIVE?"":`<div class="mute pad">Practice mode: sample people, saved only on this device, no 7-day wait.</div>`)+`<div class="${move}">${html}</div>`;
   lastTab=tab;
-  $("nav").hidden=false;
+  $("nav").hidden=tab==="chat"||tab==="inbox";
+  wall(tab==="chat"?chatWith:null);
   $("add").hidden=!TABS.some(v=>v[0]===tab);
   const at=TABS.findIndex(v=>v[0]===tab), was=TABS.findIndex(v=>v[0]===glideAt);
   let nav=at<0?"":`<i id="glide" style="transform:translateX(${(was<0?at:was)*100}%)"></i>`;
-  for(const [t,,l] of TABS)nav+=btn(t==="home"&&S.friends.some(unread)?`<span class="dot">${l}</span>`:l,go(t),tab===t?"on":"",l);
+  for(const [t,ic,l] of TABS)nav+=btn(t==="home"&&S.friends.some(unread)?`<span class="dot">${svg(ic)}</span>`:svg(ic),go(t),tab===t?"on":"",l);
   $("nav").innerHTML=nav;
   if(at>=0){const g=$("glide");g.getBoundingClientRect();g.style.transform=`translateX(${at*100}%)`;}
   glideAt=tab;
   setTimeout(()=>run(warm),50);
   // live app: check for new things every 20 seconds
-  if(LIVE&&tab!=="chat")timer=setInterval(()=>run(async()=>{if(document.hidden||holding||peeking||drag||swipe||$("sheet").style.display==="flex"||document.activeElement?.tagName==="INPUT")return;const sig=()=>events().map(e=>e.user+e.text).join()+":"+S.messages.length+":"+S.posts.length;const before=sig();await load();if(sig()!==before)await render(true);}),20000);
+  if(LIVE&&tab!=="chat")timer=setInterval(()=>run(async()=>{if(document.hidden||holding||peeking||drag||swipe||$("sheet").style.display==="flex"||document.activeElement?.tagName==="INPUT")return;const sig=()=>events().map(e=>e.user+e.text).join()+":"+S.messages.length+":"+S.posts.length+":"+S.comments.length+":"+S.notes.length;const before=sig();await load();if(sig()!==before)await render(true);}),20000);
   if(tab==="chat"){scrollTo(0,document.body.scrollHeight);if(LIVE)timer=setInterval(()=>run(messages),4000);}
 }
 
@@ -728,12 +846,35 @@ function addStory(){
     <div class="under"><div id="songbox" hidden>${songPicker()}</div><input id="cap" maxlength="150" placeholder="Say something" hidden>
     ${btn("Share",async()=>{if(!picked.length)return toast("Add a photo first");const music=songValue();await api.add("stories",{photo:await api.upload(picked[0]),caption:$("cap").value.trim(),music});close();await render();},"btn wide")}</div>`);
 }
+const noteOf=id=>S.notes.find(x=>x.user_id===id&&fresh(x));
 function addNote(){
-  const old=S.notes.find(x=>x.user_id===my&&fresh(x));
-  sheet(`<h2>Your note</h2><p class="mute">Friends see it above your photo for 24 hours.</p><input id="nt" maxlength="60" placeholder="What's on your mind?" value="${esc(old?.body||"")}">
-    ${v2()?songPicker():""}
-    ${btn("Share",async()=>{const t=$("nt").value.trim();if(!t)return toast("Write a few words");const row={body:t};if(v2())row.song=songValue();await api.del("notes",{user_id:my});await api.add("notes",row);close();await render();},"btn wide")}
-    ${old?btn("Remove note",async()=>{await api.del("notes",{user_id:my});close();await render();},"btn alt wide"):""}`);
+  const old=noteOf(my);
+  let mode=old?(old.song&&old.body?"both":old.song?"song":"text"):"text";
+  sheet(`<h2>Your note</h2><p class="mute">Friends see it for 24 hours.</p>
+    ${v2()?`<div class="chips" id="modes">${[["text","Words"],["song","Song"],["both","Both"]].map(([k,l])=>btn(l,()=>setMode(k),k===mode?"on":"").replace("<button",`<button data-mode="${k}"`)).join("")}</div>`:""}
+    <input id="nt" maxlength="60" placeholder="What's on your mind?" value="${esc(old?.body||"")}">
+    ${v2()?`<div id="nsong">${old?.song?songRow(old.song):""}${songPicker()}</div>`:""}
+    ${btn("Share",async()=>{
+      const body=mode==="song"?"":$("nt").value.trim();
+      const tune=mode==="text"||!v2()?"":songValue()||old?.song||"";
+      if(mode!=="song"&&!body)return toast("Write a few words");
+      if(mode!=="text"&&!tune)return toast("Pick a song first");
+      if(!body)needSql();
+      const row={body};if(v2())row.song=tune;
+      await api.del("notes",{user_id:my});await api.add("notes",row);close();await render();},"btn wide")}`);
+  function setMode(k){mode=k;document.querySelectorAll("[data-mode]").forEach(x=>x.className=x.dataset.mode===k?"on":"");$("nt").hidden=k==="song";if($("nsong"))$("nsong").hidden=k==="text";}
+  setMode(mode);
+}
+/* a note, up close */
+function noteView(id){
+  const note=noteOf(id);if(!note)return;
+  const p=who(id), own=id===my, tune=preview(note.song||""), left=Math.max(1,Math.ceil((864e5-(Date.now()-new Date(note.created_at)))/36e5));
+  full(`<div class="topbar">${backBtn(close)}</div><div style="flex:1;overflow:auto;display:flex;padding-top:56px"><div class="notebig">
+    <div id="nbav"></div><p><b>${own?"Your note":"@"+esc(p.username)}</b></p>${note.body?`<div class="words">${esc(note.body)}</div>`:""}${songRow(note.song)}
+    <p class="mute">Disappears in ${plural(left,"hour")}</p>
+    ${own?btn("Edit",addNote,"btn wide")+btn("Remove",async()=>{await api.del("notes",{user_id:my});close();await render();},"btn alt wide"):btn("Reply",go("chat",id),"btn wide")}</div></div>`);
+  if(tune&&audio){audio.src=tune;audio.onended=stopSong;audio.play()?.then(()=>{const b=$("box").querySelector("[data-song]");if(b){b.dataset.on=1;b.innerHTML=svg("pause");}}).catch(()=>{});}
+  run(async()=>{const a=await avatar(p);if($("nbav"))$("nbav").innerHTML=a;});
 }
 function preview(value){try{const u=JSON.parse(decodeURIComponent(value.split("#kept=")[1]))[0];return apple(u)?u:"";}catch(e){return "";}}
 async function view(list,i){
@@ -760,6 +901,19 @@ async function inspire(id){
   S.likes=on?S.likes.filter(l=>!(l.post_id===id&&l.user_id===my)):S.likes.concat({post_id:id,user_id:my});
   document.querySelectorAll("[data-like]").forEach(b=>{if(b.dataset.like===id){b.className="witness"+(on?"":" liked");b.textContent=on?"I witnessed this":"Witnessed";}});
 }
+const commentsOf=id=>S.comments.filter(c=>c.post_id===id).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+const commentLabel=id=>{const k=commentsOf(id).length;return svg("comment")+(k?plural(k,"comment"):"Comment");};
+function comments(p){
+  needSql();
+  const rows=commentsOf(p.id).map(c=>`<div class="cm"><div class="grow"><b>${esc(who(c.user_id).username)}</b> ${esc(c.body)}<div class="mute">${day(c.created_at)}</div></div>${c.user_id===my||p.user_id===my?btn(svg("trash"),async()=>{await api.del("comments",{id:c.id});await refresh();},"","Delete comment"):""}</div>`).join("");
+  sheet(`<h2>Comments</h2><p class="mute">${esc(p.title)}</p>${rows||`<p class="mute">No comments yet.</p>`}
+    <div class="row"><input id="cmt" maxlength="300" placeholder="Say something kind">${btn("Send",async()=>{const t=$("cmt").value.trim();if(!t)return;await api.add("comments",{post_id:p.id,body:t});await refresh();},"btn")}</div>`);
+  async function refresh(){
+    S.comments=await api.list("comments");
+    document.querySelectorAll("[data-comments]").forEach(b=>{if(b.dataset.comments===p.id)b.innerHTML=commentLabel(p.id);});
+    cache={};comments(p);
+  }
+}
 async function card(p){
   const u=who(p.user_id), liked=S.likes.some(l=>l.post_id===p.id&&l.user_id===my), own=p.user_id===my, seenBy=witnesses(p.id);
   let pics="";for(const x of p.photos||[])pics+=`<img loading="lazy" src="${esc(await api.url(x))}" alt="Proof photo">`;
@@ -769,16 +923,17 @@ async function card(p){
     <div class="line"><h3>${esc(p.title)}</h3><div class="mute">Promised ${day(p.written_at)} · <span class="kept">Kept ${day(p.done_at)}</span> · ${span(days(p.written_at,p.done_at))}</div>
     ${p.story?`<p>${esc(p.story)}</p>`:""}${pics?`<div class="photos">${pics}</div>`:""}${songRow(p.music)}${await voice(p.voice)}
     <div class="row">${own?`<span class="mute">${seenBy.length?"Witnessed by "+esc(seenBy.join(", ")):"No witnesses yet"}</span>`
-      :btn(liked?"Witnessed":"I witnessed this",()=>inspire(p.id),"witness"+(liked?" liked":"")).replace("<button",`<button data-like="${esc(p.id)}"`)}</div></div></article>`;
+      :btn(liked?"Witnessed":"I witnessed this",()=>inspire(p.id),"witness"+(liked?" liked":"")).replace("<button",`<button data-like="${esc(p.id)}"`)}</div>
+    ${btn(commentLabel(p.id),()=>comments(p),"witness comment").replace("<button",`<button data-comments="${esc(p.id)}"`)}</div></article>`;
 }
 async function cards(list){let h="";for(const p of list)h+=await card(p);return h;}
 async function home(){
   const sealed=await api.sealed();
   const bar=btn(svg("search"),go("explore"),"","Find friends")+btn(news()?`<span class="dot">${svg("bell")}</span>`:svg("bell"),go("activity"),"","Activity")+btn(S.friends.some(unread)?`<span class="dot">${svg("chat")}</span>`:svg("chat"),go("inbox"),"","Messages");
   const posts=S.posts.filter(p=>S.friends.includes(p.user_id));
-  return head(bar)+await bubbles()+`<div class="pad"><h2 class="title">Your circle</h2><p class="mute">Only promises your friends have kept.</p>
+  return head(bar)+await bubbles()+`<div class="pad">
     ${sealed.slice(0,3).map(x=>`<p class="mute">@${esc(who(x.user_id).username)} has a sealed promise from ${day(x.created_at)}.</p>`).join("")}</div>`
-    +(await cards(posts)||`<div class="pad"><p class="mute">Nothing here yet. Invite a friend to make a promise with you.</p>${btn("Find a friend",go("explore"),"btn")}</div>`);
+    +((posts.length?`<div class="pad"><div class="thread">${await cards(posts)}</div></div>`:"")+(posts.length?`<p class="mute end">You're all caught up.</p>`:"")||`<div class="pad"><p class="mute">Nothing here yet. Invite a friend to make a promise with you.</p>${btn("Find a friend",go("explore"),"btn")}</div>`);
 }
 
 /* ---------- search and friends ---------- */
@@ -808,8 +963,9 @@ function newGoal(cat,text=""){
     <p class="mute">${c.tip}</p><textarea id="gt" maxlength="200" placeholder="I will…">${esc(text)}</textarea>
     <div class="mute">Ideas (tap one)</div>${c.ideas.map(i=>btn(esc(i),()=>{$("gt").value=i;},"badge")).join("")}
     <textarea id="gw" maxlength="500" placeholder="Why this matters to me (only you see this)"></textarea>
+    ${S.v5?`<textarea id="gl" maxlength="1000" placeholder="A letter to future you. It opens when you keep this."></textarea>`:""}
     <select id="gy">${[0,1,2,3].map(i=>`<option ${i===(new Date().getMonth()===11?1:0)?"selected":""}>${YEAR+i}</option>`).join("")}</select>
-    ${btn("Seal it",async()=>{const t=$("gt").value.trim();if(t.length<3)return toast("Write a little more");await api.add("goals",{title:t,category:cat,target_year:+$("gy").value,why:$("gw").value.trim()});await go("vault")();},"btn wide")}`);
+    ${btn("Seal it",async()=>{const t=$("gt").value.trim();if(t.length<3)return toast("Write a little more");const row={title:t,category:cat,target_year:+$("gy").value,why:$("gw").value.trim()};const letter=$("gl")?.value.trim();if(letter)row.letter=letter;await api.add("goals",row);await go("vault")();},"btn wide")}`);
 }
 async function vault(){
   const [goals,checks]=await Promise.all([api.list("goals"),api.list("checkins")]);
@@ -817,15 +973,17 @@ async function vault(){
   const ready=goals.filter(g=>g.kept_at&&!S.posts.some(p=>p.goal_id===g.id));
   const old=active.find(g=>[182,365].includes(days(g.created_at,new Date())));
   const bell=btn(news()?`<span class="dot">${svg("bell")}</span>`:svg("bell"),go("activity"),"","Activity")+btn(svg("note"),go("drafts"),"","Drafts");
-  let h=head(bell)+`<div class="pad"><h2 class="title">Your promises</h2>
+  let h=head(bell)+`<div class="pad">
     <div class="mute">${new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})}</div><div class="quote">${esc(quote)}</div>
     ${old?`<p class="mute">${span(days(old.created_at,new Date()))} ago you wrote: <b>${esc(old.title)}</b></p>`:""}`;
+  if(active.length)h+=`<div class="thread waiting">`;
   for(const g of active){
     const age=days(g.created_at,new Date()), log=checks.filter(c=>c.goal_id===g.id);
     h+=`<div class="promise"><div class="row"><div class="mute">${age?"Sealed "+span(age)+" ago":"Written today"} · ${esc(g.category)}</div>${btn("•••",()=>options(g),"","Promise options")}</div>
       <h3>${esc(g.title)}</h3>${log[0]?`<div class="mute">${day(log[0].created_at)}: ${esc(log[0].body)}</div>`:""}
       <button class="hold" data-hold="${esc(g.id)}"><i></i><span style="position:relative">Hold when you've kept it</span></button></div>`;
   }
+  if(active.length)h+=`</div>`;
   if(!active.length)h+=`<div class="promise"><h3>What future do you want?</h3><p class="mute">Write one promise to yourself. Only you can read it.</p>
     <div class="chips">${PROMPTS.map(([l,cat,start])=>btn(l,()=>newGoal(cat,start))).join("")}</div></div>`;
   if(ready.length)h+=`<h2>Kept, not shared</h2>`+ready.map(g=>`<div class="promise"><h3>${esc(g.title)}</h3><div class="kept">Kept ${day(g.kept_at)}</div>${shareButton(g)}</div>`).join("");
@@ -842,7 +1000,7 @@ function options(g){
     ${btn("Delete",()=>ask("Delete this promise?","Delete",async()=>{await api.del("goals",{id:g.id});await render();}),"btn alt wide danger")}`);
 }
 const wait7 = g => LIVE ? Math.max(0,7-days(g.created_at,new Date())) : 0;
-const shareButton = g => wait7(g) ? `<div class="mute">You can share this in ${wait7(g)} day(s)</div>` : btn("Share with friends",()=>complete(g),"btn alt");
+const shareButton = g => wait7(g) ? `<div class="mute">You can share this in ${plural(wait7(g),"day")}</div>` : btn("Share with friends",()=>complete(g),"btn alt");
 
 /* hold to unseal */
 let holding=false;
@@ -865,6 +1023,7 @@ async function opened(g){
     <p class="reveal" style="animation-delay:.8s">You promised on <b>${day(g.created_at)}</b></p>
     <p class="reveal" style="animation-delay:1.5s">You kept it on <b class="kept">${day(done.kept_at)}</b> · ${span(days(g.created_at,done.kept_at))}</p>
     ${g.why?`<div class="card reveal" style="animation-delay:2.3s"><div class="mute">What you wrote then</div>${esc(g.why)}</div>`:""}
+    ${g.letter?`<div class="card reveal" style="animation-delay:2.8s"><div class="mute">Your letter, opened today</div><span style="white-space:pre-wrap">${esc(g.letter)}</span></div>`:""}
     <div class="reveal" style="animation-delay:3s">${shareButton(done)}</div></div>`);
 }
 
@@ -873,7 +1032,7 @@ function complete(g){
   sheet(`<h2>You did it</h2><div class="card"><b>${esc(g.title)}</b><div class="mute">Written ${day(g.created_at)}</div></div>
     ${picker("Add proof photos",3)}<textarea id="st" maxlength="1000" placeholder="How did it feel? What helped?"></textarea>
     ${songPicker()}
-    ${v2()?btn(svg("mic"),()=>record($("mic"),async b=>{clip=b;$("clip").innerHTML=`<audio controls src="${URL.createObjectURL(b)}"></audio>`;}),"btn alt mic","Record a voice note").replace("<button",'<button id="mic"')+'<span class="mute">Add a voice note</span><div id="clip"></div>':""}
+    ${v2()?btn(svg("mic"),()=>record($("mic"),async b=>{clip=b;$("clip").innerHTML=voicePlayer(URL.createObjectURL(b));}),"btn alt mic","Record a voice note").replace("<button",'<button id="mic"')+'<span class="mute">Add a voice note</span><div id="clip"></div>':""}
     <select id="vi"><option value="friends">Friends only</option><option value="public">Public</option></select>
     ${btn("Post",async()=>{const m=songValue();
       const paths=[];for(const b of picked)paths.push(await api.upload(b));
@@ -886,21 +1045,21 @@ async function drafts(){
   const edit=d=>sheet(`<textarea id="db" rows="12" maxlength="5000" placeholder="Dream freely. No one else in the app sees this.">${esc(d?.body||"")}</textarea>
     ${btn("Save",async()=>{const t=$("db").value.trim();if(!t)return;await (d?api.set("drafts",{id:d.id},{body:t}):api.add("drafts",{body:t}));close();await render();},"btn")}
     ${d?btn("Make it a goal",()=>newGoal("Self",d.body.split("\n")[0].slice(0,200)),"btn alt")+btn("Delete",()=>ask("Delete this draft?","Delete",async()=>{await api.del("drafts",{id:d.id});await render();}),"btn alt"):""}`);
-  return head(btn("+ New",()=>edit(),"btn"),backBtn(go("home")),"Drafts")+`<div class="pad"><p class="mute">Your notebook. Never shown to friends or the public.</p>
+  return head(btn("+ New",()=>edit(),"btn"),backBtn(go("vault")),"Drafts")+`<div class="pad"><p class="mute">Your notebook. Never shown to friends or the public.</p>
     ${list.map(d=>btn(`<b>${esc(d.body.split("\n")[0].slice(0,60))}</b><div class="mute">${day(d.created_at)} · ${esc(d.body.split("\n").slice(1).join(" ").slice(0,70))}</div>`,()=>edit(d),"card tap")).join("")}</div>`;
 }
 
 /* ---------- messages ---------- */
 let find="";
 async function inbox(){
-  const all=await api.list("messages");
+  const all=visible(await api.list("messages"));
   const notes=new Map(S.notes.filter(x=>fresh(x)&&mine().includes(x.user_id)).map(x=>[x.user_id,x]));
   let top="",rows="";
   for(const id of [my,...[...S.friends].sort((a,b)=>notes.has(b)-notes.has(a))]){
     const p=who(id), note=notes.get(id), own=id===my;
-    const tune=note?.song?`<br><span class="mute">${esc(songName(note.song))}</span>`:"";
-    const open=own?addNote:note?.song?async()=>sheet(`<h2>@${esc(p.username)}</h2><p>${esc(note.body)}</p>${songRow(note.song)}${btn("Reply",go("chat",id),"btn wide")}`):go("chat",id);
-    top+=`<div class="bubble" data-name="${own?"":esc(p.username)}">${note?`<span class="note">${esc(note.body)}${tune}</span>`:own?`<span class="note mute">Add a note</span>`:""}
+    const open=note?()=>noteView(id):own?addNote:go("chat",id);
+    const inside=note?`${note.body?`<span class="t">${esc(note.body)}</span>`:""}${note.song?`<span class="s">${svg("music")}${esc(songName(note.song))}</span>`:""}`:"";
+    top+=`<div class="bubble" data-name="${own?"":esc(p.username)}">${note?`<span class="note">${inside}</span>`:own?`<span class="note mute">Add a note</span>`:""}
       ${btn(await avatar(p),open,"ring plain",own?"Your note":"Note from "+esc(p.username))}<span>${own?"Your note":esc(p.username)}</span></div>`;
   }
   for(const id of S.friends){const p=who(id),last=all.filter(m=>[m.sender,m.recipient].includes(id)).pop();
@@ -920,55 +1079,127 @@ async function filter(){
   $("found").innerHTML=h?`<h2>More people</h2>${h}`:none?`<p class="mute">No one found.</p>`:"";
 }
 document.addEventListener("input",e=>{if(e.target.id==="ms")run(filter);});
+const since=d=>{const m=Math.floor((Date.now()-new Date(d))/6e4);return m<1?"just now":m<60?m+"m ago":m<1440?Math.floor(m/60)+"h ago":Math.floor(m/1440)+"d ago";};
 async function bubble(m){
-  const mine=m.sender===my?"me":"";
-  if(m.photo)return `<div class="${mine} pic"><img src="${esc(await api.url(m.photo))}" alt="Shared photo" data-zoom></div>`;
-  return `<div class="${mine}">${m.voice?await voice(m.voice):esc(m.body)}</div>`;
+  const mine=m.sender===my?"me":"", id=`data-mid="${esc(m.id)}"`;
+  if(m.photo)return `<div class="${mine} pic" ${id}><img src="${esc(await api.url(m.photo))}" alt="Shared photo" data-zoom></div>`;
+  return `<div class="${mine}" ${id}>${m.voice?await voice(m.voice):esc(m.body)}</div>`;
 }
+let shownMessages=[];
 async function messages(){
-  const all=await api.list("messages"), box=$("chat");if(!box)return;
-  let html="";for(const m of all.filter(m=>[m.sender,m.recipient].includes(chatWith)))html+=await bubble(m);
-  S.messages=all;mark("chat"+chatWith);
-  if(box.dataset.sig!==html){box.dataset.sig=html;box.innerHTML=html;if(box.isConnected)scrollTo(0,document.body.scrollHeight);}
+  const all=visible(await api.list("messages")), box=$("chat");if(!box)return;
+  const list=all.filter(m=>[m.sender,m.recipient].includes(chatWith));
+  const made=new Map();
+  for(const m of list)if(!box.querySelector(`:scope>[data-mid="${CSS.escape(String(m.id))}"]`))made.set(String(m.id),await bubble(m));
+  if(!box.isConnected)return;
+  S.messages=all;shownMessages=list;mark("chat"+chatWith);
+  /* only add or remove what changed, so photos and voice notes are never reloaded */
+  const atEnd=innerHeight+scrollY>=document.body.scrollHeight-140, first=!box.children.length;
+  const have=new Map([...box.querySelectorAll(":scope>[data-mid]")].map(e=>[e.dataset.mid,e]));
+  const wanted=new Set(list.map(m=>String(m.id)));
+  have.forEach((e,id)=>{if(!wanted.has(id))e.remove();});
+  let st=box.querySelector(".status");
+  if(!st){st=document.createElement("p");st.className="status";box.append(st);}
+  let added=false,mineNew=false;
+  for(const m of list){const id=String(m.id);if(box.querySelector(`:scope>[data-mid="${CSS.escape(id)}"]`)||!made.has(id))continue;
+    const t=document.createElement("template");t.innerHTML=made.get(id);box.insertBefore(t.content.firstElementChild,st);added=true;if(m.sender===my)mineNew=true;}
+  const last=list[list.length-1];
+  st.textContent=last&&last.sender===my?(last.read_at?"Seen "+since(last.read_at):"Sent "+since(last.created_at)):"";
+  if(added&&(first||atEnd||mineNew))scrollTo(0,document.body.scrollHeight);
+  if(S.v5&&!document.hidden&&list.some(m=>m.recipient===my&&!m.read_at))await api.read(chatWith);
+}
+/* our own small voice note player */
+const vaudio=new Audio();let vbtn=null;
+const clock=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+function vreset(){if(!vbtn)return;delete vbtn.dataset.on;vbtn.parentNode.querySelector("b").style.width="0";vbtn=null;}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-voice]");if(!b)return;
+  if(vbtn===b){if(vaudio.paused){b.dataset.on=1;vaudio.play().catch(()=>{});}else{delete b.dataset.on;vaudio.pause();}return;}
+  vreset();stopSong();vbtn=b;b.dataset.on=1;vaudio.src=b.dataset.voice;vaudio.play().catch(()=>{vreset();toast("Couldn't play this voice note");});});
+vaudio.addEventListener("timeupdate",()=>{if(!vbtn)return;if(!vbtn.isConnected){vaudio.pause();return vreset();}
+  const d=vaudio.duration;vbtn.parentNode.querySelector("small").textContent=clock(vaudio.currentTime);
+  if(isFinite(d)&&d)vbtn.parentNode.querySelector("b").style.width=vaudio.currentTime/d*100+"%";});
+vaudio.addEventListener("ended",vreset);
+function messageOptions(id){
+  const m=shownMessages.find(x=>x.id===id);if(!m)return;
+  const own=m.sender===my;
+  sheet(`<h2>${m.photo?"Photo":m.voice?"Voice note":"Message"}</h2>
+    ${!m.photo&&!m.voice?btn("Copy",async()=>{await navigator.clipboard.writeText(m.body);close();toast("Copied");},"btn alt wide"):""}
+    ${btn("Delete for you",async()=>{needSql();await api.add("hidden_messages",{message_id:m.id});S.hidden.add(m.id);close();await messages();},"btn alt wide")}
+    ${own?btn("Unsend",async()=>{await api.del("messages",{id:m.id});const f=[m.voice,m.photo].filter(Boolean);if(f.length)await api.unfile(f).catch(console.warn);close();await messages();},"btn alt wide danger"):""}`);
+}
+/* press and hold a message */
+let press=null, pressed=0;
+const endPress=()=>{if(press){clearTimeout(press.t);press=null;}};
+document.addEventListener("pointerdown",e=>{const m=e.target.closest("[data-mid]");endPress();if(!m)return;
+  press={x:e.clientX,y:e.clientY,t:setTimeout(()=>{press=null;pressed=Date.now();try{navigator.vibrate?.(15);}catch(x){}messageOptions(m.dataset.mid);},500)};});
+document.addEventListener("pointermove",e=>{if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>10)endPress();});
+["pointerup","pointercancel"].forEach(n=>document.addEventListener(n,endPress));
+/* lifting the finger after a hold must not also open the photo or close the menu */
+addEventListener("click",e=>{if(Date.now()-pressed<700){e.stopPropagation();e.preventDefault();pressed=0;}},true);
+document.addEventListener("contextmenu",e=>{const m=e.target.closest("[data-mid]");if(!m)return;e.preventDefault();if(Date.now()-pressed>700){endPress();messageOptions(m.dataset.mid);}});
+
+/* each person's own look for each chat, saved on this device */
+const COLOURS=[["",""],["#2563eb","#fff"],["#7c3aed","#fff"],["#db2777","#fff"],["#ea580c","#fff"],["#e8b84b","#1a1200"]];
+const WALLS=["","#0b1f16","#0d1b2e","#21142e","#2b1420","#2a1d0e"];
+const styleKey=id=>"style:"+my+":"+id;
+function chatStyle(id){try{return JSON.parse(localStorage.getItem(styleKey(id)))||{};}catch(e){return {};}}
+function saveStyle(id,patch){try{localStorage.setItem(styleKey(id),JSON.stringify({...chatStyle(id),...patch}));}catch(e){toast("Not enough space on this device for that photo");}wall(id);}
+function wall(id){
+  const w=$("wall"), st=id?chatStyle(id):{}, root=document.documentElement.style;
+  if(st.colour){root.setProperty("--chat",st.colour);root.setProperty("--chat-ink",st.ink);}else{root.removeProperty("--chat");root.removeProperty("--chat-ink");}
+  w.style.display=st.photo||st.wall?"block":"none";
+  w.style.backgroundColor=st.wall||"";w.style.backgroundImage=st.photo?`url("${st.photo}")`:"";
+}
+function styleSheet(id){
+  const st=chatStyle(id);
+  sheet(`<h2>Chat look</h2><p class="mute">Only you see this.</p><b>Your bubble colour</b><div class="swatches">${COLOURS.map(([c,ink],i)=>btn("",()=>{saveStyle(id,{colour:c,ink});styleSheet(id);},(st.colour||"")===c?"on":"","Colour "+(i+1)).replace("<button",`<button style="background:${c||"var(--acc)"}"`)).join("")}</div>
+    <b>Wallpaper</b><div class="swatches">${WALLS.map((c,i)=>btn("",()=>{saveStyle(id,{wall:c,photo:""});styleSheet(id);},!st.photo&&(st.wall||"")===c?"on":"",c?"Wallpaper "+i:"No wallpaper").replace("<button",`<button style="background:${c||"var(--bg)"}"`)).join("")}</div>
+    <label class="btn alt wide" style="display:block;text-align:center;cursor:pointer">Choose a photo<input class="hidefile" id="wp" type="file" accept="image/*"></label>`);
 }
 async function chat(){
   const p=who(chatWith), friend=S.friends.includes(chatWith);
   const mic=v2()?btn(svg("mic"),()=>record($("mic"),async b=>{const to=chatWith;await api.add("messages",{recipient:to,body:"Voice note",voice:await api.upload(b)});ping(to);await messages();}),"btn alt mic","Record a voice note").replace("<button",'<button id="mic"'):"";
   setTimeout(()=>run(messages),0);
-  return head(btn(svg("flag"),async()=>{await api.add("reports",{target_user:p.id,what:"chat"});toast("Reported. Thank you.");},"","Report"),backBtn(go("inbox")))
+  return head(btn(svg("brush"),()=>styleSheet(p.id),"","Chat colour and wallpaper")+btn(svg("flag"),async()=>{await api.add("reports",{target_user:p.id,what:"chat"});toast("Reported. Thank you.");},"","Report"),backBtn(go("inbox")))
     +btn(`${await avatar(p)}<b>${esc(p.username)}</b>`,()=>person_page(p.id),"who","View profile")
     +`<div class="chat" id="chat"></div>
     ${friend?`<div class="send"><label aria-label="Send a photo">${svg("camera")}<input class="hidefile" id="cf" type="file" accept="image/*"></label>${mic}<input id="tx" maxlength="1000" placeholder="Message…">${btn("Send",async()=>{const t=$("tx").value.trim();if(!t)return;const to=chatWith;await api.add("messages",{recipient:to,body:t});ping(to);$("tx").value="";await messages();},"btn")}</div>`:`<p class="mute pad">You can only message friends.</p>`}`;
 }
 
 /* ---------- profile ---------- */
-const entry = (title,from,to,extra) => `<div class="card"><div class="mute">Promised ${day(from)} → <span class="kept">Kept ${day(to)}</span></div><b>${esc(title)}</b><div class="mute">${span(days(from,to))}</div>${extra}</div>`;
+let sort="new";
+const entry = (title,from,to,extra) => `<div class="card" style="margin-top:${sort==="long"?0:Math.min(days(from,to)*.5,70)}px"><div class="mute">Promised ${day(from)} → <span class="kept">Kept ${day(to)}</span></div><b>${esc(title)}</b><div class="mute">${span(days(from,to))}</div>${extra}</div>`;
 async function timeline(items){
   let h="",last;
-  for(const x of items){const y=new Date(x.to).getFullYear();if(y!==last){h+=`${last?"</div>":""}<h2>${y}</h2><div class="line">`;last=y;}
+  for(const x of items){const y=sort==="long"?"Longest waited":new Date(x.to).getFullYear();if(y!==last){h+=`${last?"</div>":""}<h2>${y}</h2><div class="line">`;last=y;}
     const pic=x.post?.photos?.[0]?`<img class="full" style="width:100%;border-radius:10px" loading="lazy" src="${esc(await api.url(x.post.photos[0]))}" alt="">`:"";
-    h+=entry(x.title,x.from,x.to,pic+(x.post?btn("Open",async()=>sheet(await card(x.post)),"btn alt"):x.goal?`<div class="mute">Only you</div>${shareButton(x.goal)}`:""));}
+    const letter=x.goal?.letter?btn("Read your letter",()=>sheet(`<h2>Your letter</h2><p class="mute">Written ${day(x.from)}</p><p style="white-space:pre-wrap">${esc(x.goal.letter)}</p>`),"btn alt"):"";
+    h+=entry(x.title,x.from,x.to,pic+(x.post?btn("Open",async()=>sheet(await card(x.post)),"btn alt")+btn(commentLabel(x.post.id),()=>comments(x.post),"witness comment").replace("<button",`<button data-comments="${esc(x.post.id)}"`):x.goal?`<div class="mute">Only you</div>${shareButton(x.goal)}`:"")+letter);}
   return h+(last?"</div>":"");
 }
 async function profile(){
-  const posts=S.posts.filter(p=>p.user_id===my), goals=(await api.list("goals")).filter(g=>g.kept_at);
+  const posts=S.posts.filter(p=>p.user_id===my), all=await api.list("goals"), goals=all.filter(g=>g.kept_at);
+  const sealed=all.filter(g=>!g.kept_at&&g.status!=="let_go");
   const items=goals.map(g=>{const post=posts.find(p=>p.goal_id===g.id);return {title:g.title,from:g.created_at,to:g.kept_at,post,goal:g};})
     .concat(posts.filter(p=>!goals.some(g=>g.id===p.goal_id)).map(p=>({title:p.title,from:p.written_at,to:p.done_at,post:p})))
-    .sort((a,b)=>new Date(b.to)-new Date(a.to));
+    .sort((a,b)=>sort==="old"?new Date(a.to)-new Date(b.to):sort==="long"?days(b.from,b.to)-days(a.from,a.to):new Date(b.to)-new Date(a.to));
   const years=["All",...new Set(items.map(x=>new Date(x.to).getFullYear()))];
   const shown=items.filter(x=>year==="All"||new Date(x.to).getFullYear()===year);
-  return head(btn(svg("menu"),settings,"","Settings"))+`<div class="pad"><div class="row" style="margin-top:14px">${btn(await avatar(me,"big"),()=>storiesOf(my).length?view(storiesOf(my),0):addStory(),"ring "+(storiesOf(my).length?"new":""),"Your story")}
-    <div class="grow"><span class="name">${esc(me.username)}</span><b class="kept">${items.filter(x=>new Date(x.to).getFullYear()===YEAR).length}</b> promises kept in ${YEAR} · <b>${S.friends.length}</b> friend${S.friends.length===1?"":"s"}<div>${esc(me.bio)}</div><div class="mute">${me.hobbies?"Hobbies: "+esc(me.hobbies):""}</div></div></div>
-    ${songRow(me.song)}${me.affirmation?`<div class="card">${esc(me.affirmation)}</div>`:""}
-    ${btn("Edit profile",editProfile,"btn alt")}${btn("Add story",addStory,"btn alt")}${btn("My "+YEAR,()=>recap(items),"btn alt")}
+  const waiting=year==="All"&&sealed.length?`<h2>Waiting</h2><div class="sealedline">${sealed.map(g=>`<div class="card"><div class="mute">${svg("lock").replace("<svg",'<svg style="width:14px;height:14px;display:inline-block;vertical-align:-2px"')} Sealed, only you · ${days(g.created_at,new Date())?plural(days(g.created_at,new Date()),"day"):"today"}</div>${esc(g.title)}</div>`).join("")}</div>`:"";
+  return head(btn(svg("menu"),settings,"","Settings"))+`<div class="pad"><div class="row" style="margin-top:14px;gap:16px">${btn(await avatar(me,"big"),()=>storiesOf(my).length?view(storiesOf(my),0):addStory(),"ring "+(storiesOf(my).length?"new":""),"Your story")}
+    <div class="grow"><span class="name">${esc(me.username)}</span><b>${items.filter(x=>new Date(x.to).getFullYear()===YEAR).length}</b> kept · <b>${S.friends.length}</b> friend${S.friends.length===1?"":"s"}</div></div>
+    ${me.bio?`<div style="margin-top:8px">${esc(me.bio)}</div>`:""}${me.hobbies?`<div class="mute">${esc(me.hobbies)}</div>`:""}
+    ${songPill(me.song)}${me.affirmation?`<div class="card">${esc(me.affirmation)}</div>`:""}
+    <div class="actions">${btn("Edit profile",editProfile,"btn alt")}${btn("Add story",addStory,"btn alt")}${btn("My "+YEAR,()=>recap(items),"btn alt")}</div>
+    <div class="chips" ${items.length<2?"hidden":""}>${[["new","Newest"],["old","Oldest"],["long","Longest waited"]].map(([k,l])=>btn(l,async()=>{sort=k;await render();},sort===k?"on":"")).join("")}</div>
     <div class="chips" ${years.length<3?"hidden":""}>${years.map(y=>btn(y,async()=>{year=y;await render();},year===y?"on":"")).join("")}</div>
-    ${await timeline(shown)||`<p class="mute">Your story starts with the first promise you keep.</p>`}</div>`;
+    ${waiting}${await timeline(shown)||`<p class="mute">Your thread starts with the first promise you keep.</p>`}</div>`;
 }
 async function person_page(id){
   const p=who(id), list=storiesOf(id), friend=S.friends.includes(id);
   const posts=S.posts.filter(x=>x.user_id===id), pic=await avatar(p,"big");
   page("",`<div class="row" style="margin-top:14px">${list.length?btn(pic,()=>view(list,0),"ring new","Story of "+esc(p.username)):pic}<div class="grow"><span class="name">${esc(p.username)}</span><div>${esc(p.bio||"")}</div><div class="mute">${p.hobbies?"Hobbies: "+esc(p.hobbies):""}</div></div></div>
-    ${songRow(p.song)}${friend?btn("Message",go("chat",id),"btn"):""}</div>${await cards(posts)||`<p class="mute pad">Nothing kept yet.</p>`}<div class="pad">`);
+    ${songPill(p.song)}${friend?btn("Message",go("chat",id),"btn"):""}</div>${await cards(posts)||`<p class="mute pad">Nothing kept yet.</p>`}<div class="pad">`);
 }
 function editProfile(){
   sheet(`<h2>Edit profile</h2>${picker("Choose profile photo")}<textarea id="bi" maxlength="200" placeholder="About me">${esc(me.bio)}</textarea>
@@ -990,7 +1221,7 @@ function recap(all){
 }
 const item=(ic,text,fn,cls="")=>btn(`${svg(ic)}<span class="grow">${text}</span>`,fn,"item "+cls);
 function settings(){
-  page("Settings",item("user","Account",account)+item("lock","Privacy",privacy)+item("bell","Notifications",notifications)+item("sun","Appearance",appearance)+item("info","Information",about)
+  page("Settings",item("user","Account",account)+item("lock","Privacy",privacy)+item("bell","Notifications",notifications)+item("sun","Appearance",appearance)+item("bar","Bottom bar",barSettings)+item("info","Information",about)
     +item("out","Sign out",async()=>{try{await disablePush();}catch(e){}await api.signOut();cache={};tab="vault";close();await render();}));
 }
 async function account(){
@@ -1004,6 +1235,14 @@ function privacy(){
 }
 function appearance(){
   page("Appearance",["dark","light","system"].map(t=>item("sun",t[0].toUpperCase()+t.slice(1)+(theme()===t?` <span class="kept">✓</span>`:""),()=>{setTheme(t);appearance();})).join(""),settings);
+}
+function barSettings(){
+  const chips=(now,list,fn)=>`<div class="chips">${list.map(([k,l])=>btn(l,async()=>{fn(k);await redo();},k===now?"on":"")).join("")}</div>`;
+  const redo=async()=>{applyBar();cache={};await render(true);barSettings();};
+  const move=(i,by)=>async()=>{const o=TABS.map(t=>t[0]);[o[i],o[i+by]]=[o[i+by],o[i]];setPref("order",o.join(","));await redo();};
+  page("Bottom bar",`<h2>Where it sits</h2>${chips(pref("bar","left"),[["left","Left"],["center","Centre"],["right","Right"]],k=>setPref("bar",k))}
+    <h2>Order</h2>${TABS.map(([t,ic,l],i)=>`<div class="item">${svg(ic)}<span class="grow">${l}</span>${i?btn("Move left",move(i,-1),"btn alt"):""}${i<TABS.length-1?btn("Move right",move(i,1),"btn alt"):""}</div>`).join("")}
+    <h2>Open Kept on</h2>${chips(pref("start","vault"),TABS.map(t=>[t[0],t[2]]),k=>setPref("start",k))}`,settings);
 }
 function about(){
   page("Information",`<p>Kept is a journal for promises. Write one privately, keep it, then share it if you like.</p>
