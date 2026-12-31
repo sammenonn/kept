@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Kept</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Fraunces:ital,wght@1,500&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Fraunces:ital,wght@1,500&family=Caveat:wght@700&family=Pacifico&family=Bungee&display=swap">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <style>
 :root{--bg:#fff;--soft:#f2f4f2;--ink:#0b0f0c;--mute:#6c756f;--line:#e4e8e5;--acc:#15803d;--on:#fff;--gold:#9a6b00}
@@ -148,7 +148,7 @@ nav.drag #glide{transition:scale .15s;scale:1.12}
 nav{left:12px;transform:none;width:min(300px,calc(100% - 92px))}
 nav button{font:600 13px system-ui;padding:12px 0;justify-content:center;color:var(--mute)}
 nav button.on{color:var(--ink)}
-#glide{width:calc((100% - 12px)/3)}
+#glide{width:calc((100% - 12px)/4)}
 .dock{position:fixed;z-index:3;display:flex;gap:6px}
 .dock[hidden]{display:none}
 .dock button{position:relative;border-radius:50%;background:var(--acc);color:var(--on);display:flex;align-items:center;justify-content:center;padding:0;flex:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -208,7 +208,7 @@ input,textarea,select{font-size:16px}
 #app{min-height:100vh;min-height:100dvh;position:relative}
 header h1,.splash .big{font:italic 500 28px "Fraunces",Georgia,serif}
 .splash .big{font-size:36px}
-nav{width:min(230px,calc(100% - 100px))}
+nav{width:min(264px,calc(100% - 96px))}
 nav button{padding:8px 0}nav button svg{width:22px;height:22px}
 body[data-bar=center] nav{left:50%;transform:translateX(-50%);width:min(220px,calc(100% - 150px))}
 body[data-bar=right] nav{left:auto;right:12px}
@@ -246,6 +246,19 @@ body[data-bar=right] nav{left:auto;right:12px}
 .sealedline .card{background:none;border:1px solid var(--line);margin:0 0 10px}
 .cm{display:flex;align-items:flex-start;gap:8px;padding:8px 0}.cm .grow{overflow-wrap:anywhere}
 .end{text-align:center;padding:22px 14px}
+.board{position:relative;container-type:inline-size;min-height:calc(100dvh - 190px);margin:0 8px}
+.bi{position:absolute;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.bi img{display:block;width:100%;border-radius:8px;pointer-events:none;-webkit-touch-callout:none}
+.bi .words{text-align:center;line-height:1.2;overflow-wrap:anywhere;white-space:pre-wrap;padding:4px}
+.bi.k-promise .words{background:var(--soft);border:1px dashed var(--mute);border-radius:12px;padding:12px}
+.bi.sel{touch-action:none;outline:2px dashed var(--acc);outline-offset:4px}
+.stamp{position:absolute;right:4px;bottom:-22px;transform:rotate(-10deg);border:3px solid var(--acc);color:var(--acc);background:var(--bg);border-radius:8px;padding:2px 8px;font:400 13px "Bungee",system-ui,sans-serif;text-align:center;line-height:1.1;white-space:nowrap}
+.stamp small{display:block;font:600 9px system-ui}
+.bh{display:none;position:absolute;right:-18px;top:-18px;width:36px;height:36px;border-radius:50%;background:var(--acc);color:var(--on);align-items:center;justify-content:center;font-size:20px;touch-action:none}
+.bi.sel .bh{display:flex}
+.btool{display:none;position:fixed;left:12px;right:80px;max-width:420px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:4;gap:6px;overflow-x:auto;padding:6px;background:var(--soft);border:1px solid var(--line);border-radius:30px}
+.btool.on{display:flex}.btool button{white-space:nowrap;padding:9px 12px;border-radius:20px;background:var(--line)}
+.btool button.go{background:var(--acc);color:var(--on)}
 .calhead{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
 .calhead b{font:italic 500 28px "Fraunces",Georgia,serif}
 .calhead button{font-size:22px;padding:8px 16px}
@@ -332,6 +345,7 @@ const icon = {
  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', brush:'<path d="M12 3a9 9 0 100 18c1.500 0 2-1 2-2s-1-1.500-1-2.500 1-1.500 2-1.500h2a4 4 0 004-4c0-4.500-4-8-9-8z"/><path d="M7.500 11h.01M10 7.500h.01M15 7.500h.01"/>',
  comment:'<path d="M21 12a8 8 0 01-8 8H4l2-3a8 8 0 1115-5z"/>',
  calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ grid:'<rect x="3" y="3" width="8" height="11" rx="2"/><rect x="13" y="3" width="8" height="7" rx="2"/><rect x="3" y="16" width="8" height="5" rx="2"/><rect x="13" y="12" width="8" height="9" rx="2"/>',
  bar:'<rect x="3" y="14" width="18" height="7" rx="3.500"/><path d="M8 17.500h.01M12 17.500h.01M16 17.500h.01"/>', sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
  lock:'<path d="M5 11h14v10H5zM8 11V7a4 4 0 018 0v4"/>', info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
  out:'<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9"/>', check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
@@ -380,6 +394,13 @@ async function shrink(file){
   return new Promise(r=>c.toBlob(r,"image/jpeg",.8));
 }
 document.addEventListener("change",e=>{const i=e.target;if(i.type!=="file")return;run(async()=>{
+  if(i.id==="bf"){
+    const file=i.files[0];if(!file)return;
+    const keep=file.type==="image/gif"||(/png|webp/.test(file.type)&&file.size<2e6); // keeps GIFs moving and stickers see-through
+    if(file.type==="image/gif"&&file.size>8e6)return toast("That GIF is over 8 MB. Try a smaller one");
+    close();toast("Pinning…");
+    await pin({kind:"image",image:await api.upload(keep?file:await shrink(file)),w:.55});return;
+  }
   if(i.id==="wp"){
     const file=i.files[0];if(!file)return;
     const blob=await shrink(file);
@@ -496,7 +517,7 @@ function practice(){
     messages:[{id:"m1",sender:"asha",recipient:"me",body:"What goal are you working on?",created_at:ago(.1)}],
     friendships:[{requester:"asha",addressee:"me",status:"accepted"},{requester:"ravi",addressee:"me",status:"pending"}],
     likes:[],checkins:[],drafts:[],blocks:[],reports:[]};
-  db.comments=db.comments||[];db.story_views=db.story_views||[];db.hidden_messages=db.hidden_messages||[];
+  db.comments=db.comments||[];db.story_views=db.story_views||[];db.board_items=db.board_items||[];db.hidden_messages=db.hidden_messages||[];
   const save=()=>{try{localStorage.setItem("kept2",JSON.stringify(db));}catch(e){toast("This device is out of practice space");}};
   const hit=(r,m)=>Object.entries(m).every(([k,v])=>r[k]===v);
   const id=()=>Math.random().toString(36).slice(2);
@@ -522,7 +543,7 @@ function live(){
   const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   const ok=r=>{if(r.error)throw r.error;return r.data;};
   const urls=new Map(); let my=null;
-  const order={posts:"done_at",goals:"created_at",checkins:"created_at",drafts:"created_at",messages:"created_at",stories:"created_at",comments:"created_at",story_views:"created_at"};
+  const order={posts:"done_at",goals:"created_at",checkins:"created_at",drafts:"created_at",messages:"created_at",stories:"created_at",comments:"created_at",board_items:"created_at",story_views:"created_at"};
   sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY")setTimeout(()=>sheet(`<h2>New password</h2><input id="np" type="password">${btn("Save",async()=>{ok(await sb.auth.updateUser({password:$("np").value}));close();},"btn wide")}`),0);});
   return {
     async uid(){my=(await sb.auth.getSession()).data.session?.user.id||null;return my;},
@@ -600,17 +621,17 @@ async function avatar(p,cls=""){return p.avatar?`<img class="av ${cls}" src="${e
 const head = (right="",left="",sub="") => `<header><span class="row">${left}</span><h1>Kept</h1><span class="row">${right}</span></header>${sub?`<h2 class="sub">${sub}</h2>`:""}`;
 const mine = () => S.friends.concat(my);
 
-const TABS=[["vault","lock","Sealed"],["profile","thread","Thread"],["home","eye","Witnesses"]];
+const TABS=[["board","grid","Board"],["vault","lock","Sealed"],["profile","thread","Thread"],["home","eye","Witnesses"]];
 const pref=(k,d)=>{try{return localStorage.getItem("pref:"+k)||d;}catch(e){return d;}};
 const setPref=(k,v)=>{try{localStorage.setItem("pref:"+k,v);}catch(e){}};
 function applyBar(){
-  const order=pref("order","vault,profile,home").split(",");
+  const order=pref("order","board,vault,profile,home").split(",");
   TABS.sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));
   document.body.dataset.bar=pref("bar","left");
 }
-applyBar();tab=TABS.some(t=>t[0]===pref("start",""))?pref("start",""):"vault";
+applyBar();tab=TABS.some(t=>t[0]===pref("start",""))?pref("start",""):"board";
 let glideAt="", drag=null, dragged=false, peeking=false, swipe=null, cache={}, warmed=0;
-const SCREENS=()=>({home,explore,inbox,profile,vault,drafts,chat,activity});
+const SCREENS=()=>({board,home,explore,inbox,profile,vault,drafts,chat,activity});
 const tabAt=()=>TABS.findIndex(v=>v[0]===tab);
 const paintNav=i=>[...$("nav").querySelectorAll("button")].forEach((b,k)=>b.classList.toggle("on",k===i));
 /* keep the other two pages ready, so they are there the moment you slide */
@@ -670,7 +691,7 @@ $("nav").addEventListener("click",e=>{if(dragged||peeking){e.stopPropagation();e
 const sideways=el=>{const r=el.closest(".chips,.stories,.photos,.notes");return !!r&&r.scrollWidth>r.clientWidth+4;};
 $("app").addEventListener("touchstart",e=>{
   const t=e.touches[0];
-  swipe=peeking||!me||$("nav").hidden||tabAt()<0||e.touches.length>1||t.clientX<28||t.clientX>innerWidth-24||e.target.closest(".hold,input,textarea,select,iframe,audio")||sideways(e.target)?null:{x:t.clientX,y:t.clientY,on:false,dx:0};
+  swipe=peeking||!me||$("nav").hidden||tabAt()<0||e.touches.length>1||t.clientX<28||t.clientX>innerWidth-24||e.target.closest(".hold,.bi.sel,.btool,input,textarea,select,iframe,audio")||sideways(e.target)?null:{x:t.clientX,y:t.clientY,on:false,dx:0};
 },{passive:true});
 $("app").addEventListener("touchmove",e=>{
   if(!swipe)return;
@@ -714,7 +735,7 @@ document.addEventListener("touchend",endEdge,{passive:true});document.addEventLi
 
 /* green circles the person can move between the bottom corner and the top bar */
 const CIRCLES={
-  add:["plus","New promise",()=>newGoal("Self"),"add"],
+  add:["plus","New promise",()=>tab==="board"?addToBoard():newGoal("Self"),"add"],
   calendar:["calendar","Year calendar",()=>openCalendar(),"calbtn"],
   drafts:["note","Drafts",()=>go("drafts")(),"draftsbtn"],
   search:["search","Find friends",()=>go("explore")(),"searchbtn"],
@@ -732,7 +753,7 @@ function docks(show){
   if(!show)return;
   const {top,bottom}=layout(), extra=Math.max(0,top.length-4);
   const dot={bell:news(),chat:S.friends.some(unread)};
-  const html=k=>`<button type="button" id="${CIRCLES[k][3]}" data-circle="${k}" class="${dot[k]?"new":""}" aria-label="${CIRCLES[k][1]}">${k==="add"?'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>':svg(CIRCLES[k][0])}</button>`;
+  const html=k=>`<button type="button" id="${CIRCLES[k][3]}" data-circle="${k}" class="${dot[k]?"new":""}" aria-label="${k==="add"&&tab==="board"?"Add to board":CIRCLES[k][1]}">${k==="add"?'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>':svg(CIRCLES[k][0])}</button>`;
   $("dock-left").innerHTML=top.slice(0,extra).map(html).join("");
   $("dock-left").classList.toggle("after",tab==="profile");
   $("dock-right").innerHTML=top.slice(extra).map(html).join("");
@@ -796,7 +817,7 @@ async function render(cached){
   glideAt=tab;
   setTimeout(()=>run(warm),50);
   // live app: check for new things every 20 seconds
-  if(LIVE&&tab!=="chat")timer=setInterval(()=>run(async()=>{if(document.hidden||holding||peeking||drag||swipe||$("sheet").style.display==="flex"||document.activeElement?.tagName==="INPUT")return;const sig=()=>events().map(e=>e.user+e.text).join()+":"+S.messages.length+":"+S.posts.length+":"+S.comments.length+":"+S.notes.length;const before=sig();await load();if(sig()!==before)await render(true);}),20000);
+  if(LIVE&&tab!=="chat")timer=setInterval(()=>run(async()=>{if(document.hidden||holding||peeking||drag||swipe||bdrag||$("sheet").style.display==="flex"||document.activeElement?.tagName==="INPUT")return;const sig=()=>events().map(e=>e.user+e.text).join()+":"+S.messages.length+":"+S.posts.length+":"+S.comments.length+":"+S.notes.length;const before=sig();await load();if(sig()!==before)await render(true);}),20000);
   if(tab==="chat"){scrollTo(0,document.body.scrollHeight);if(LIVE)timer=setInterval(()=>run(messages),4000);}
 }
 
@@ -1060,6 +1081,155 @@ function newGoal(cat,text=""){
     <select id="gy">${[0,1,2,3].map(i=>`<option ${i===(new Date().getMonth()===11?1:0)?"selected":""}>${YEAR+i}</option>`).join("")}</select>
     ${btn("Seal it",async()=>{const t=$("gt").value.trim();if(t.length<3)return toast("Write a little more");const row={title:t,category:cat,target_year:+$("gy").value,why:$("gw").value.trim()};const letter=$("gl")?.value.trim();if(letter)row.letter=letter;await api.add("goals",row);await go("vault")();},"btn wide")}`);
 }
+/* ---------- vision board ---------- */
+const FONTS=[['"Fraunces",Georgia,serif',"italic 500","Journal"],['"Caveat",cursive',"700","Hand"],['"Pacifico",cursive',"400","Retro"],['"Bungee",system-ui',"400","Loud"],['"Instrument Serif",Georgia,serif',"400","Classic"]];
+const INKS=["","#22c55e","#e8b84b","#f472b6","#60a5fa","#fb923c"];
+let items=[], goalsById=new Map(), sel=null, bdrag=null, boardOn=true, dragEnded=0;
+const itemKept=it=>it.kind==="promise"?goalsById.get(it.goal_id)?.kept_at:it.kept_at;
+const itemText=it=>it.kind==="promise"?goalsById.get(it.goal_id)?.title||"":it.body;
+const fontCss=it=>{const f=FONTS[it.font]||FONTS[0];return `font-family:${esc(f[0])};font-weight:${f[1].split(" ").pop()};font-style:${f[1].startsWith("italic")?"italic":"normal"}`;};
+const place=it=>`left:${it.x*100}%;top:${it.y*100}cqw;width:${it.w*100}%;transform:rotate(${it.rot}deg);z-index:${it.z}`;
+async function board(){
+  const goals=(await api.list("goals")).filter(g=>g.status!=="let_go"||g.kept_at);
+  let rows=[];boardOn=true;
+  try{rows=await api.list("board_items");}catch(e){console.warn(e);boardOn=false;}
+  goalsById=new Map(goals.map(g=>[g.id,g]));
+  items=rows.filter(r=>r.kind!=="promise"||goalsById.has(r.goal_id));
+  // promises you haven't moved yet line up below everything else
+  let y=items.reduce((m,it)=>Math.max(m,it.y+it.w*.8),0);
+  goals.filter(g=>!items.some(it=>it.goal_id===g.id)).forEach((g,k)=>{
+    items.push({id:"goal:"+g.id,virtual:true,kind:"promise",goal_id:g.id,x:k%2?.44:.04,y:y+k*.24+.02,w:.52,rot:k%2?3:-3,font:0,color:"",z:1});});
+  let h="";
+  for(const it of items){
+    const kept=itemKept(it), inner=it.kind==="image"?`<img src="${esc(await api.url(it.image))}" alt="Pinned picture">`
+      :`<div class="words" style="${fontCss(it)};font-size:${(it.w*(it.kind==="promise"?11:14)).toFixed(2)}cqw;color:${esc(it.color)||"var(--ink)"}">${esc(itemText(it))}</div>`;
+    h+=`<div class="bi k-${it.kind}${sel===it.id?" sel":""}" data-bi="${esc(it.id)}" style="${place(it)}">${inner}${kept?`<span class="stamp">KEPT<small>${day(kept)}</small></span>`:""}<span class="bh" aria-label="Resize and turn">⤡</span></div>`;
+  }
+  setTimeout(()=>{sizeBoard();drawTools();},0);
+  return head()+(boardOn?"":`<p class="mute pad center">Your board isn't switched on yet: run update6.sql.</p>`)
+    +`<div class="board">${h||`<p class="mute center" style="padding-top:30vh">Your vision board is empty.<br>Tap + to pin a picture, a GIF or a few words.</p>`}</div><div class="btool"></div>`;
+}
+function sizeBoard(){
+  const b=document.querySelector("#app .board");if(!b)return;
+  let low=0;b.querySelectorAll(".bi").forEach(e=>low=Math.max(low,e.offsetTop+e.offsetHeight));
+  b.style.height=low?low+160+"px":"";
+}
+document.addEventListener("load",e=>{if(e.target.closest?.(".bi"))sizeBoard();},true);
+const current=()=>items.find(x=>x.id===sel);
+function select(id){
+  sel=id;document.querySelectorAll("#app .bi").forEach(e=>e.classList.toggle("sel",e.dataset.bi===id));drawTools();
+}
+function drawTools(){
+  const bar=document.querySelector("#app .btool");if(!bar)return;
+  const it=current();bar.classList.toggle("on",!!it);if(!it){bar.innerHTML="";return;}
+  const kept=itemKept(it), promise=it.kind==="promise";
+  bar.innerHTML=(kept?btn("Share",()=>shareItem(it),"go"):btn("Kept it",()=>keepItem(it),"go"))
+    +(it.kind==="text"?btn("Edit",()=>textSheet(it)):"")
+    +btn("Front",async()=>{it.z=Math.max(1,...items.map(x=>x.z))+1;await saveItem(it);await redraw();})
+    +(kept&&!promise?btn("Unstamp",async()=>{await api.set("board_items",{id:it.id},{kept_at:null});await redraw();}):"")
+    +(promise?"":btn("Delete",()=>ask("Take this off your board?","Delete",async()=>{await api.del("board_items",{id:it.id});if(it.image)await api.unfile([it.image]).catch(console.warn);sel=null;await redraw();})))
+    +btn("Done",()=>select(null));
+}
+async function redraw(){cache={};warmed=0;await render(true);}
+async function saveItem(it){
+  if(!boardOn)throw new Error("Your board isn't switched on yet: run update6.sql");
+  const spot={x:it.x,y:it.y,w:it.w,rot:it.rot,z:it.z};
+  if(it.virtual){
+    await api.add("board_items",{kind:"promise",goal_id:it.goal_id,...spot});
+    const row=(await api.list("board_items")).find(r=>r.goal_id===it.goal_id);
+    if(row){const e=document.querySelector(`#app .bi[data-bi="${CSS.escape(it.id)}"]`);if(e)e.dataset.bi=row.id;if(sel===it.id)sel=row.id;Object.assign(it,row,{virtual:false});drawTools();}
+  }else await api.set("board_items",{id:it.id},spot);
+  cache={};warmed=0;
+}
+async function pin(part){
+  if(!boardOn)throw new Error("Your board isn't switched on yet: run update6.sql");
+  const b=document.querySelector("#app .board"), width=b?b.clientWidth:innerWidth;
+  const y=b?Math.max(0,(-b.getBoundingClientRect().top+150)/width):0;
+  await api.add("board_items",{x:+(.5-part.w/2).toFixed(3),y,rot:Math.round(Math.random()*8-4),z:Math.max(0,...items.map(x=>x.z))+1,...part});
+  if(tab!=="board")tab="board";
+  await redraw();
+}
+function addToBoard(){
+  sheet(`<h2>Add to your board</h2><label class="btn wide" style="display:block;text-align:center;cursor:pointer">Picture, GIF or meme<input class="hidefile" id="bf" type="file" accept="image/*"></label>
+    ${btn("Write some text",()=>textSheet(),"btn alt wide")}${btn("New promise",()=>newGoal("Self"),"btn alt wide")}`);
+}
+function textSheet(old){
+  let font=old?old.font:1, color=old?old.color:"";
+  sheet(`<h2>${old?"Edit text":"Write some text"}</h2><textarea id="bt" maxlength="200" rows="2" placeholder="see the mountains">${esc(old?.body||"")}</textarea>
+    <div class="chips">${FONTS.map((f,i)=>btn(f[2],()=>{font=i;paint();},"").replace("<button",`<button data-font="${i}" style="font-family:${esc(f[0])}"`)).join("")}</div>
+    <div class="swatches">${INKS.map((c,i)=>btn("",()=>{color=c;paint();},"","Text colour "+(i+1)).replace("<button",`<button data-ink="${c}" style="background:${c||"var(--ink)"}"`)).join("")}</div>
+    <div id="bp" style="text-align:center;font-size:32px;line-height:1.25;overflow-wrap:anywhere;white-space:pre-wrap;min-height:44px;margin:8px 0"></div>
+    ${btn(old?"Save":"Pin it",async()=>{const body=$("bt").value.trim();if(!body)return toast("Write something first");
+      close();if(old){await api.set("board_items",{id:old.id},{body,font,color});await redraw();}else await pin({kind:"text",body,font,color,w:.6});},"btn wide")}`);
+  function paint(){
+    const e=$("bp");e.textContent=$("bt").value||"Your words";e.style.cssText+=";"+fontCss({font}).replaceAll("&quot;",'"').replaceAll("&#39;","'");e.style.color=color||"var(--ink)";
+    document.querySelectorAll("[data-font]").forEach(b=>b.classList.toggle("on",+b.dataset.font===font));
+    document.querySelectorAll("[data-ink]").forEach(b=>b.classList.toggle("on",b.dataset.ink===color));
+  }
+  $("bt").addEventListener("input",paint);paint();
+}
+async function keepItem(it){
+  if(it.kind==="promise"){
+    const g=goalsById.get(it.goal_id);
+    sheet(`<h2>${esc(g.title)}</h2><p class="mute">Only when it's really done.</p><button class="hold" data-hold="${esc(g.id)}"><i></i><span style="position:relative">Hold when you've kept it</span></button>`);
+    return holds([g]);
+  }
+  if(!boardOn)throw new Error("Your board isn't switched on yet: run update6.sql");
+  await api.set("board_items",{id:it.id},{kept_at:new Date().toISOString()});
+  try{navigator.vibrate?.([30,60,90]);}catch(e){}
+  await redraw();
+}
+/* a stamped item can go to friends as a 24 hour story (a copy, so the board keeps its own) */
+function shareItem(it){
+  ask("Share with friends as a story? They can see it for 24 hours.","Share",async()=>{
+    let blob;
+    if(it.kind==="image")blob=await (await fetch(await api.url(it.image))).blob();
+    else{
+      const c=document.createElement("canvas");c.width=1080;c.height=1350;const g=c.getContext("2d");
+      g.fillStyle="#000";g.fillRect(0,0,1080,1350);g.textAlign="center";g.fillStyle=it.color||"#fff";
+      const f=FONTS[it.font]||FONTS[0];g.font=`${f[1]} 90px ${f[0]}`;
+      const lines=[""];for(const word of itemText(it).split(/\s+/)){const t=(lines[lines.length-1]+" "+word).trim();if(g.measureText(t).width>940&&lines[lines.length-1])lines.push(word);else lines[lines.length-1]=t;}
+      lines.forEach((l,i)=>g.fillText(l,540,640+(i-(lines.length-1)/2)*115,1000));
+      g.fillStyle="#22c55e";g.font="700 56px system-ui";g.fillText("KEPT · "+day(itemKept(it)),540,1220);
+      blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.9));
+    }
+    await api.add("stories",{photo:await api.upload(blob),caption:"Kept",music:""});toast("Shared to your story");cache={};await render();
+  });
+}
+/* tap to choose, then drag to move; the corner circle resizes and turns */
+document.addEventListener("click",e=>{
+  if(tab!=="board"||Date.now()-dragEnded<400||!e.target.closest("#app .board"))return;
+  const el=e.target.closest(".bi");select(el?el.dataset.bi:null);
+});
+document.addEventListener("pointerdown",e=>{
+  const el=e.target.closest("#app .bi.sel");if(!el||bdrag)return;
+  const it=current();if(!it)return;
+  const r=el.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+  bdrag={it,el,turn:!!e.target.closest(".bh"),x:e.clientX,y:e.clientY,from:{...it},cx,cy,width:el.parentNode.clientWidth,moved:false,
+    a:Math.atan2(e.clientY-cy,e.clientX-cx),d:Math.hypot(e.clientX-cx,e.clientY-cy)||1};
+});
+document.addEventListener("pointermove",e=>{
+  const g=bdrag;if(!g)return;
+  if(!g.moved&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<6)return;
+  g.moved=true;const it=g.it;
+  if(g.turn){
+    it.w=Math.max(.18,Math.min(1,g.from.w*Math.hypot(e.clientX-g.cx,e.clientY-g.cy)/g.d));
+    let rot=g.from.rot+(Math.atan2(e.clientY-g.cy,e.clientX-g.cx)-g.a)*180/Math.PI;
+    rot=((rot+540)%360)-180;it.rot=Math.abs(rot)<4?0:rot;
+    it.x=g.from.x+(g.from.w-it.w)/2;
+    const words=g.el.querySelector(".words");if(words)words.style.fontSize=(it.w*(it.kind==="promise"?11:14)).toFixed(2)+"cqw";
+  }else{
+    it.x=Math.max(0,Math.min(1-it.w,g.from.x+(e.clientX-g.x)/g.width));
+    it.y=Math.max(0,g.from.y+(e.clientY-g.y)/g.width);
+  }
+  g.el.style.cssText=place(it);
+});
+function dropItem(){
+  const g=bdrag;bdrag=null;if(!g||!g.moved)return;
+  dragEnded=Date.now();sizeBoard();run(()=>saveItem(g.it));
+}
+document.addEventListener("pointerup",dropItem);document.addEventListener("pointercancel",dropItem);
+
 async function vault(){
   const [goals,checks]=await Promise.all([api.list("goals"),api.list("checkins")]);
   const active=goals.filter(g=>!g.kept_at&&g.status!=="let_go"), gone=goals.filter(g=>g.status==="let_go"&&!g.kept_at);
@@ -1373,7 +1543,7 @@ function barSettings(){
   const move=(i,by)=>async()=>{const o=TABS.map(t=>t[0]);[o[i],o[i+by]]=[o[i+by],o[i]];setPref("order",o.join(","));await redo();};
   page("Bottom bar",`<h2>Where it sits</h2>${chips(pref("bar","left"),[["left","Left"],["center","Centre"],["right","Right"]],k=>setPref("bar",k))}
     <h2>Order</h2>${TABS.map(([t,ic,l],i)=>`<div class="item">${svg(ic)}<span class="grow">${l}</span>${i?btn("Move left",move(i,-1),"btn alt"):""}${i<TABS.length-1?btn("Move right",move(i,1),"btn alt"):""}</div>`).join("")}
-    <h2>Open Kept on</h2>${chips(pref("start","vault"),TABS.map(t=>[t[0],t[2]]),k=>setPref("start",k))}`,settings);
+    <h2>Open Kept on</h2>${chips(pref("start","board"),TABS.map(t=>[t[0],t[2]]),k=>setPref("start",k))}`,settings);
 }
 function about(){
   page("Information",`<p>Kept is a journal for promises. Write one privately, keep it, then share it if you like.</p>
