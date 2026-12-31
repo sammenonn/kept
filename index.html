@@ -14,7 +14,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
 #app{max-width:480px;margin:auto;padding:0 0 80px}
 .pad{padding:0 14px}
-header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;position:sticky;top:0;background:var(--bg);z-index:2;border-bottom:1px solid var(--line)}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;position:sticky;top:0;background:var(--bg);z-index:2}
 header h1{margin:0;font:700 22px Georgia,serif}
 h2{font-size:15px;margin:20px 0 8px}
 .mute{color:var(--mute);font-size:13px}
@@ -88,9 +88,9 @@ header{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;min-height:56px}
 header h1{font:400 28px var(--serif);display:flex;align-items:center;gap:8px;white-space:nowrap}
 header>span:last-child{justify-content:flex-end;gap:2px}
 svg.mark{width:72px;height:72px;stroke:none;margin:auto}
-.mark rect{fill:#1f7a57}.mark path{fill:none;stroke:#fff;stroke-width:7;stroke-dasharray:60}
+.mark rect{fill:#000}.mark path{fill:none;stroke:#22c55e;stroke-width:8;stroke-dasharray:170}.mark circle{fill:#e8b84b}
 h1 svg.mark{width:24px;height:24px;margin:0}
-.draw .mark path{animation:draw .9s .15s ease-out both}@keyframes draw{from{stroke-dashoffset:60}}
+.draw .mark path{animation:draw .9s .15s ease-out both}@keyframes draw{from{stroke-dashoffset:170}}.draw .mark circle{animation:fade .4s .9s ease-out both}
 .draw .after{animation:fade .6s .8s ease both}
 .splash{min-height:80vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:24px}
 h1.big,div.big{font:400 clamp(40px,12vw,58px)/1.05 var(--serif);margin:18px 0 6px;text-align:center}
@@ -149,8 +149,22 @@ nav{left:12px;transform:none;width:min(300px,calc(100% - 92px))}
 nav button{font:600 13px system-ui;padding:12px 0;justify-content:center;color:var(--mute)}
 nav button.on{color:var(--ink)}
 #glide{width:calc((100% - 12px)/3)}
-#add{position:fixed;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;background:var(--acc);color:var(--on);display:flex;align-items:center;justify-content:center;z-index:3;box-shadow:0 8px 28px #0005}
-#add[hidden]{display:none}#add svg{width:28px;height:28px}
+.dock{position:fixed;z-index:3;display:flex;gap:6px}
+.dock[hidden]{display:none}
+.dock button{position:relative;border-radius:50%;background:var(--acc);color:var(--on);display:flex;align-items:center;justify-content:center;padding:0;flex:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#dock-bottom{right:max(14px,calc(50% - 226px));bottom:calc(10px + env(safe-area-inset-bottom));flex-direction:column-reverse;gap:10px}
+#dock-bottom button{width:52px;height:52px;box-shadow:0 8px 28px #0005}#dock-bottom svg{width:25px;height:25px}
+#dock-right,#dock-left{top:12px}
+#dock-right{right:max(14px,calc(50% - 226px))}#dock-left{left:max(14px,calc(50% - 226px))}
+#dock-left.after{left:max(56px,calc(50% - 184px))}
+#dock-right button,#dock-left button{width:32px;height:32px}
+#dock-right svg,#dock-left svg{width:17px;height:17px;stroke-width:2.2}
+.dock button.new::after{content:"";position:absolute;top:-1px;right:-1px;width:10px;height:10px;border-radius:50%;background:#e5484d;border:2px solid var(--bg)}
+.dock button.lift{opacity:.3}
+#ghost{position:fixed;z-index:8;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:var(--acc);color:var(--on);display:flex;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 10px 30px #0008}
+body.moving #dock-right:empty::before,body.moving #dock-bottom:empty::before{content:"";width:32px;height:32px;border:2px dashed var(--mute);border-radius:50%}
+body[data-bar=right] #dock-bottom{right:auto;left:14px}
+#app{padding-bottom:160px}
 .send{bottom:calc(84px + env(safe-area-inset-bottom))}
 .title{font:400 30px var(--serif);margin:16px 0 0}
 .promise{border:1px solid var(--line);border-radius:6px;padding:16px;margin:14px 0;overflow-wrap:anywhere}
@@ -198,7 +212,6 @@ nav{width:min(230px,calc(100% - 100px))}
 nav button{padding:8px 0}nav button svg{width:22px;height:22px}
 body[data-bar=center] nav{left:50%;transform:translateX(-50%);width:min(220px,calc(100% - 150px))}
 body[data-bar=right] nav{left:auto;right:12px}
-body[data-bar=right] #add{right:auto;left:14px}
 .send{bottom:env(safe-area-inset-bottom);padding-bottom:12px;align-items:center}
 .send input{min-width:0}
 .chat{padding-bottom:90px}
@@ -233,6 +246,20 @@ body[data-bar=right] #add{right:auto;left:14px}
 .sealedline .card{background:none;border:1px solid var(--line);margin:0 0 10px}
 .cm{display:flex;align-items:flex-start;gap:8px;padding:8px 0}.cm .grow{overflow-wrap:anywhere}
 .end{text-align:center;padding:22px 14px}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.calhead b{font:italic 500 28px "Fraunces",Georgia,serif}
+.calhead button{font-size:22px;padding:8px 16px}
+.cal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.cal>button{display:block;align-self:start;text-align:left;border:1px solid transparent;border-radius:10px;padding:6px 4px;font-weight:500}
+.cal>button.on{border-color:var(--line);background:var(--soft)}
+.cal span{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:5px}
+.cal i{aspect-ratio:1;border-radius:2px;background:var(--line)}
+.cal i.none{background:none}.cal i.k{background:var(--acc)}.cal i.w{background:#e8b84b}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:14px 0;text-align:center}
+.month small{color:var(--mute)}
+.month button,.month span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;padding:0;font-weight:500;font-size:14px}
+.month button.k{background:var(--acc);color:var(--on)}.month button.w{background:#e8b84b;color:#1a1200}
+.month button.sel{outline:2px solid var(--ink);outline-offset:1px}
 .vn{display:flex;align-items:center;gap:10px;min-width:190px;white-space:normal}
 .vn button{width:34px;height:34px;padding:0;border-radius:50%;background:var(--ink);flex:none;position:relative}
 .vn button::after{content:"";position:absolute;left:13px;top:10px;border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent var(--bg)}
@@ -257,11 +284,11 @@ body[data-bar=right] #add{right:auto;left:14px}
 </head>
 <body>
 <div id="wall"></div><div id="msg" role="status"></div>
-<div id="app"><div class="splash draw"><svg class="mark" viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="18"/><path d="M20 37l11 11 21-23"/></svg><div class="after"><div class="big">Kept</div></div></div></div>
+<div id="app"><div class="splash draw"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="23"/><path d="M64 22A31 31 0 1 1 36 22"/><circle cx="50" cy="19" r="8"/></svg><div class="after"><div class="big">Kept</div></div></div></div>
 <div id="pager" aria-hidden="true"></div>
 <div id="zoom"></div>
 <div id="sheet"><div id="box"></div></div>
-<nav id="nav" hidden></nav><button id="add" aria-label="New promise" hidden></button>
+<nav id="nav" hidden></nav><div class="dock" id="dock-left" hidden></div><div class="dock" id="dock-right" hidden></div><div class="dock" id="dock-bottom" hidden></div>
 <script>
 // ===== SETUP: paste your two Supabase values between the quotes =====
 const SUPABASE_URL = "https://nfiygjxfoqbadscaorgt.supabase.co";
@@ -304,13 +331,14 @@ const icon = {
  flag:'<path d="M5 21V4h13l-3 4 3 4H5"/>', thread:'<path d="M12 2v3M12 10v4M12 19v3"/><circle cx="12" cy="7.500" r="2.500"/><circle cx="12" cy="16.500" r="2.500"/>',
  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', brush:'<path d="M12 3a9 9 0 100 18c1.500 0 2-1 2-2s-1-1.500-1-2.500 1-1.500 2-1.500h2a4 4 0 004-4c0-4.500-4-8-9-8z"/><path d="M7.500 11h.01M10 7.500h.01M15 7.500h.01"/>',
  comment:'<path d="M21 12a8 8 0 01-8 8H4l2-3a8 8 0 1115-5z"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
  bar:'<rect x="3" y="14" width="18" height="7" rx="3.500"/><path d="M8 17.500h.01M12 17.500h.01M16 17.500h.01"/>', sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
  lock:'<path d="M5 11h14v10H5zM8 11V7a4 4 0 018 0v4"/>', info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
  out:'<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9"/>', check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>', note:'<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/>', camera:'<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>'
 };
 const svg = n => `<svg viewBox="0 0 24 24">${icon[n]}</svg>`;
-const TICK=`<svg class="mark" viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="18"/><path d="M20 37l11 11 21-23"/></svg>`;
+const TICK=`<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="23"/><path d="M64 22A31 31 0 1 1 36 22"/><circle cx="50" cy="19" r="8"/></svg>`;
 const label = (b,l) => b.replace("<button",`<button aria-label="${l}"`);
 
 let toastTimer;
@@ -468,7 +496,7 @@ function practice(){
     messages:[{id:"m1",sender:"asha",recipient:"me",body:"What goal are you working on?",created_at:ago(.1)}],
     friendships:[{requester:"asha",addressee:"me",status:"accepted"},{requester:"ravi",addressee:"me",status:"pending"}],
     likes:[],checkins:[],drafts:[],blocks:[],reports:[]};
-  db.comments=db.comments||[];db.hidden_messages=db.hidden_messages||[];
+  db.comments=db.comments||[];db.story_views=db.story_views||[];db.hidden_messages=db.hidden_messages||[];
   const save=()=>{try{localStorage.setItem("kept2",JSON.stringify(db));}catch(e){toast("This device is out of practice space");}};
   const hit=(r,m)=>Object.entries(m).every(([k,v])=>r[k]===v);
   const id=()=>Math.random().toString(36).slice(2);
@@ -494,7 +522,7 @@ function live(){
   const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   const ok=r=>{if(r.error)throw r.error;return r.data;};
   const urls=new Map(); let my=null;
-  const order={posts:"done_at",goals:"created_at",checkins:"created_at",drafts:"created_at",messages:"created_at",stories:"created_at",comments:"created_at"};
+  const order={posts:"done_at",goals:"created_at",checkins:"created_at",drafts:"created_at",messages:"created_at",stories:"created_at",comments:"created_at",story_views:"created_at"};
   sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY")setTimeout(()=>sheet(`<h2>New password</h2><input id="np" type="password">${btn("Save",async()=>{ok(await sb.auth.updateUser({password:$("np").value}));close();},"btn wide")}`),0);});
   return {
     async uid(){my=(await sb.auth.getSession()).data.session?.user.id||null;return my;},
@@ -528,7 +556,7 @@ function live(){
 let cameFrom="vault", api, my, me, S={}, tab="vault", chatWith=null, year="All", timer, loadedAt=0, lastTab="";
 const seen = k => {try{return +localStorage.getItem("seen:"+my+":"+k)||0;}catch(e){return 0;}};
 const mark = k => {try{localStorage.setItem("seen:"+my+":"+k,Date.now());}catch(e){}};
-const go = (t,extra) => async()=>{if(t==="activity")cameFrom=tab;if(t!=="inbox")find="";tab=t;chatWith=extra||null;close();await render(Date.now()-loadedAt<30000);if(t!=="chat")scrollTo(0,0);};
+const go = (t,extra) => async()=>{if(TABS.some(v=>v[0]===tab))cameFrom=tab;if(t!=="inbox")find="";tab=t;chatWith=extra||null;close();await render(Date.now()-loadedAt<30000);if(t!=="chat")scrollTo(0,0);};
 const visible=list=>list.filter(m=>!S.hidden?.has(m.id));
 const needSql=()=>{if(!S.v5)throw new Error("This isn't switched on yet: run update4.sql");};
 async function load(){
@@ -684,13 +712,72 @@ function endEdge(e){
 }
 document.addEventListener("touchend",endEdge,{passive:true});document.addEventListener("touchcancel",endEdge,{passive:true});
 
+/* green circles the person can move between the bottom corner and the top bar */
+const CIRCLES={
+  add:["plus","New promise",()=>newGoal("Self"),"add"],
+  calendar:["calendar","Year calendar",()=>openCalendar(),"calbtn"],
+  drafts:["note","Drafts",()=>go("drafts")(),"draftsbtn"],
+  search:["search","Find friends",()=>go("explore")(),"searchbtn"],
+  bell:["bell","Activity",()=>go("activity")(),"bellbtn"],
+  chat:["chat","Messages",()=>go("inbox")(),"chatbtn"]};
+function layout(){
+  let d;try{d=JSON.parse(pref("dock",""));}catch(e){}
+  d=d&&Array.isArray(d.top)&&Array.isArray(d.bottom)?d:{top:["search","bell","chat"],bottom:["add","calendar","drafts"]};
+  const top=d.top.filter(k=>CIRCLES[k]), bottom=d.bottom.filter(k=>CIRCLES[k]&&!top.includes(k));
+  Object.keys(CIRCLES).forEach(k=>{if(!top.includes(k)&&!bottom.includes(k))bottom.push(k);});
+  return {top,bottom};
+}
+function docks(show){
+  for(const z of ["left","right","bottom"])$("dock-"+z).hidden=!show;
+  if(!show)return;
+  const {top,bottom}=layout(), extra=Math.max(0,top.length-4);
+  const dot={bell:news(),chat:S.friends.some(unread)};
+  const html=k=>`<button type="button" id="${CIRCLES[k][3]}" data-circle="${k}" class="${dot[k]?"new":""}" aria-label="${CIRCLES[k][1]}">${k==="add"?'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>':svg(CIRCLES[k][0])}</button>`;
+  $("dock-left").innerHTML=top.slice(0,extra).map(html).join("");
+  $("dock-left").classList.toggle("after",tab==="profile");
+  $("dock-right").innerHTML=top.slice(extra).map(html).join("");
+  $("dock-bottom").innerHTML=bottom.map(html).join("");
+  placeDocks();
+}
+/* keep the small circles level with the header */
+function placeDocks(){
+  const h=document.querySelector("#app header");if(!h)return;
+  const t=Math.max(0,h.getBoundingClientRect().top)+12+"px";
+  $("dock-left").style.top=$("dock-right").style.top=t;
+}
+addEventListener("scroll",placeDocks,{passive:true});
+let carry=null, moved=0;
+document.addEventListener("pointerdown",e=>{const b=e.target.closest("[data-circle]");if(!b)return;
+  const c=carry={k:b.dataset.circle,b,x:e.clientX,y:e.clientY,ghost:null};
+  try{b.setPointerCapture(e.pointerId);}catch(x){}
+  c.t=setTimeout(()=>{const g=c.ghost=document.createElement("div");g.id="ghost";g.innerHTML=b.innerHTML;g.style.left=c.x+"px";g.style.top=c.y+"px";document.body.append(g);
+    b.classList.add("lift");document.body.classList.add("moving");try{navigator.vibrate?.(15);}catch(x){}},400);});
+document.addEventListener("pointermove",e=>{if(!carry)return;
+  if(carry.ghost){carry.x=e.clientX;carry.y=e.clientY;carry.ghost.style.left=e.clientX+"px";carry.ghost.style.top=e.clientY+"px";}
+  else if(Math.hypot(e.clientX-carry.x,e.clientY-carry.y)>10){clearTimeout(carry.t);carry=null;moved=Date.now();}});
+function drop(e){
+  const c=carry;carry=null;if(!c)return;clearTimeout(c.t);
+  if(!c.ghost)return;
+  c.ghost.remove();c.b.classList.remove("lift");document.body.classList.remove("moving");moved=Date.now();
+  if(e.type!=="pointerup")return;
+  const d=layout(), up=e.clientY<innerHeight*.3, zone=up?"top":"bottom";
+  d.top=d.top.filter(k=>k!==c.k);d.bottom=d.bottom.filter(k=>k!==c.k);
+  const at=d[zone].filter(k=>{const r=document.querySelector(`[data-circle="${k}"]`).getBoundingClientRect();
+    return up?r.left+r.width/2<e.clientX:r.top+r.height/2>e.clientY;}).length;
+  d[zone].splice(at,0,c.k);
+  setPref("dock",JSON.stringify(d));docks(true);
+}
+document.addEventListener("pointerup",drop);document.addEventListener("pointercancel",drop);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-circle]");if(!b||Date.now()-moved<500)return;run(async()=>CIRCLES[b.dataset.circle][2]());});
+document.addEventListener("contextmenu",e=>{if(e.target.closest("[data-circle]"))e.preventDefault();});
+
 async function render(cached){
   cancelRec();
   clearInterval(timer); stopSong();
   my=await api.uid();
-  if(!my){wall(null);$("nav").hidden=$("add").hidden=true;return signIn();}
+  if(!my){wall(null);$("nav").hidden=true;docks(false);return signIn();}
   if(!cached)await load();
-  if(!me){$("nav").hidden=$("add").hidden=true;return welcome();}
+  if(!me){$("nav").hidden=true;docks(false);return welcome();}
   const shown=tab, html=await SCREENS()[tab]();
   if(shown!==tab)return;
   if(TABS.some(v=>v[0]===tab))cache[tab]=html;
@@ -700,7 +787,7 @@ async function render(cached){
   lastTab=tab;
   $("nav").hidden=tab==="chat"||tab==="inbox";
   wall(tab==="chat"?chatWith:null);
-  $("add").hidden=!TABS.some(v=>v[0]===tab);
+  docks(TABS.some(v=>v[0]===tab));
   const at=TABS.findIndex(v=>v[0]===tab), was=TABS.findIndex(v=>v[0]===glideAt);
   let nav=at<0?"":`<i id="glide" style="transform:translateX(${(was<0?at:was)*100}%)"></i>`;
   for(const [t,ic,l] of TABS)nav+=btn(t==="home"&&S.friends.some(unread)?`<span class="dot">${svg(ic)}</span>`:svg(ic),go(t),tab===t?"on":"",l);
@@ -883,7 +970,14 @@ async function view(list,i){
   if(tune&&audio){audio.src=tune;audio.play()?.catch(()=>{});}
   const src=await api.url(s.photo), own=s.user_id===my;
   const next=()=>i+1<list.length?view(list,i+1):close();
-  const side=own?label(btn(svg("plus"),addStory),"Add another")+label(btn(svg("trash"),()=>ask("Delete this story?","Delete",async()=>{await api.del("stories",{id:s.id});await api.unfile([s.photo]);await render();})),"Delete")
+  if(!own&&S.v5)api.add("story_views",{story_id:s.id,viewer:my}).catch(()=>{}); // a repeat view is refused, which is fine
+  const viewers=async()=>{
+    clearTimeout(storyTimer);const bar=$("box").querySelector(".bar i");if(bar)bar.style.animationPlayState="paused";
+    let seen;try{seen=(await api.list("story_views")).filter(v=>v.story_id===s.id&&v.viewer!==my);}catch(e){console.warn(e);return toast("This isn't switched on yet: run update5.sql");}
+    let rows="";for(const v of seen){const u=who(v.viewer);rows+=`<div class="row" style="margin:8px 0">${await avatar(u)}<b>${esc(u.username)}</b></div>`;}
+    const box=$("box").querySelector(".under");if(box)box.innerHTML=`<p><b>${plural(seen.length,"viewer")}</b></p>${rows||`<p class="mute">No one has seen this yet.</p>`}`;
+  };
+  const side=own?label(btn(svg("eye"),viewers),"Viewers")+label(btn(svg("plus"),addStory),"Add another")+label(btn(svg("trash"),()=>ask("Delete this story?","Delete",async()=>{await api.del("stories",{id:s.id});await api.unfile([s.photo]);await render();})),"Delete")
     :label(btn(svg("chat"),go("chat",s.user_id)),"Reply")+label(btn(svg("flag"),async()=>{await api.add("reports",{target_user:s.user_id,what:"story "+s.id});toast("Reported. Thank you.");}),"Report");
   full(`<div class="topbar"><div class="bar"><i style="animation-duration:${secs}s"></i></div><div class="row">${backBtn(close)}<b>@${esc(p.username)}</b></div></div>
     <div class="stage" style="padding-top:64px">${label(btn(`<img src="${esc(src)}" alt="Story">`,next,"stage"),"Next story").replace('class="stage"','class="stage" style="height:100%;width:100%;padding:0"')}</div>
@@ -929,9 +1023,8 @@ async function card(p){
 async function cards(list){let h="";for(const p of list)h+=await card(p);return h;}
 async function home(){
   const sealed=await api.sealed();
-  const bar=btn(svg("search"),go("explore"),"","Find friends")+btn(news()?`<span class="dot">${svg("bell")}</span>`:svg("bell"),go("activity"),"","Activity")+btn(S.friends.some(unread)?`<span class="dot">${svg("chat")}</span>`:svg("chat"),go("inbox"),"","Messages");
   const posts=S.posts.filter(p=>S.friends.includes(p.user_id));
-  return head(bar)+await bubbles()+`<div class="pad">
+  return head()+await bubbles()+`<div class="pad">
     ${sealed.slice(0,3).map(x=>`<p class="mute">@${esc(who(x.user_id).username)} has a sealed promise from ${day(x.created_at)}.</p>`).join("")}</div>`
     +((posts.length?`<div class="pad"><div class="thread">${await cards(posts)}</div></div>`:"")+(posts.length?`<p class="mute end">You're all caught up.</p>`:"")||`<div class="pad"><p class="mute">Nothing here yet. Invite a friend to make a promise with you.</p>${btn("Find a friend",go("explore"),"btn")}</div>`);
 }
@@ -952,7 +1045,7 @@ async function explore(){
   const asked=others.filter(p=>S.friendships.some(f=>f.status==="pending"&&f.requester===p.id));
   let reqs="";for(const p of asked)reqs+=await person(p);
   const search=async()=>{const q=$("q").value.trim().toLowerCase();let h="";for(const p of others.filter(p=>q&&p.username.includes(q)).slice(0,15))h+=await person(p);$("found").innerHTML=h||`<p class="mute">No one found.</p>`;};
-  return head("",backBtn(go("home")),"Search")+`<div class="pad"><input id="q" placeholder="Search a username">${btn("Search",search,"btn")}<div id="found"></div>
+  return head("",backBtn(go(cameFrom)),"Search")+`<div class="pad"><input id="q" placeholder="Search a username">${btn("Search",search,"btn")}<div id="found"></div>
     ${reqs?"<h2>Friend requests</h2>"+reqs:""}<h2>Discover</h2></div>`+(await cards(S.posts.filter(p=>p.visibility==="public"&&p.user_id!==my))||`<p class="mute pad">Nothing public yet.</p>`);
 }
 
@@ -972,8 +1065,7 @@ async function vault(){
   const active=goals.filter(g=>!g.kept_at&&g.status!=="let_go"), gone=goals.filter(g=>g.status==="let_go"&&!g.kept_at);
   const ready=goals.filter(g=>g.kept_at&&!S.posts.some(p=>p.goal_id===g.id));
   const old=active.find(g=>[182,365].includes(days(g.created_at,new Date())));
-  const bell=btn(news()?`<span class="dot">${svg("bell")}</span>`:svg("bell"),go("activity"),"","Activity")+btn(svg("note"),go("drafts"),"","Drafts");
-  let h=head(bell)+`<div class="pad">
+  let h=head()+`<div class="pad">
     <div class="mute">${new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})}</div><div class="quote">${esc(quote)}</div>
     ${old?`<p class="mute">${span(days(old.created_at,new Date()))} ago you wrote: <b>${esc(old.title)}</b></p>`:""}`;
   if(active.length)h+=`<div class="thread waiting">`;
@@ -1045,7 +1137,7 @@ async function drafts(){
   const edit=d=>sheet(`<textarea id="db" rows="12" maxlength="5000" placeholder="Dream freely. No one else in the app sees this.">${esc(d?.body||"")}</textarea>
     ${btn("Save",async()=>{const t=$("db").value.trim();if(!t)return;await (d?api.set("drafts",{id:d.id},{body:t}):api.add("drafts",{body:t}));close();await render();},"btn")}
     ${d?btn("Make it a goal",()=>newGoal("Self",d.body.split("\n")[0].slice(0,200)),"btn alt")+btn("Delete",()=>ask("Delete this draft?","Delete",async()=>{await api.del("drafts",{id:d.id});await render();}),"btn alt"):""}`);
-  return head(btn("+ New",()=>edit(),"btn"),backBtn(go("vault")),"Drafts")+`<div class="pad"><p class="mute">Your notebook. Never shown to friends or the public.</p>
+  return head(btn("+ New",()=>edit(),"btn"),backBtn(go(cameFrom)),"Drafts")+`<div class="pad"><p class="mute">Your notebook. Never shown to friends or the public.</p>
     ${list.map(d=>btn(`<b>${esc(d.body.split("\n")[0].slice(0,60))}</b><div class="mute">${day(d.created_at)} · ${esc(d.body.split("\n").slice(1).join(" ").slice(0,70))}</div>`,()=>edit(d),"card tap")).join("")}</div>`;
 }
 
@@ -1065,7 +1157,7 @@ async function inbox(){
   for(const id of S.friends){const p=who(id),last=all.filter(m=>[m.sender,m.recipient].includes(id)).pop();
     rows+=`<div class="mrow" data-name="${esc(p.username)}">${btn(await avatar(p),()=>person_page(id),"","Profile of "+esc(p.username))}${btn(`<span class="row"><span class="grow"><b>${esc(p.username)}</b><div class="mute">${last?esc(last.body.slice(0,60)):"Say hello"}</div></span>${unread(id)?`<span class="dot"></span>`:""}</span>`,go("chat",id),"card tap")}</div>`;}
   setTimeout(()=>run(filter),0);
-  return head("",backBtn(go("home")))+`<div class="pad"><input id="ms" class="find" type="search" placeholder="Search" value="${esc(find)}" autocomplete="off">
+  return head("",backBtn(go(cameFrom)))+`<div class="pad"><input id="ms" class="find" type="search" placeholder="Search" value="${esc(find)}" autocomplete="off">
     ${LIVE&&!(typeof Notification!=="undefined"&&Notification.permission==="granted")?btn("Turn on message notifications",enablePush,"btn alt wide"):""}<div class="notes">${top}</div>${rows||`<p class="mute">Search a username above to add friends and message them.</p>`}<div id="found"></div></div>`;
 }
 async function filter(){
@@ -1167,7 +1259,46 @@ async function chat(){
 }
 
 /* ---------- profile ---------- */
-let sort="new";
+let sort="new", calYear=YEAR, calMonth=null, calDay=null;
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+async function calendar(items,sealed,redo){
+  const all=items.map(x=>({d:new Date(x.to),kept:true,title:x.title,x}))
+    .concat(sealed.map(g=>({d:new Date(g.created_at),kept:false,title:g.title})));
+  const inYear=all.filter(e=>e.d.getFullYear()===calYear).sort((a,b)=>a.d-b.d);
+  const offset=m=>(new Date(calYear,m,1).getDay()+6)%7, length=m=>new Date(calYear,m+1,0).getDate();
+  const on=(m,d)=>inYear.filter(e=>e.d.getMonth()===m&&e.d.getDate()===d);
+  const colour=list=>list.some(e=>e.kept)?"k":list.length?"w":"";
+  const rows=list=>list.map(e=>`<div class="card"><div class="mute">${day(e.d)} · ${e.kept?'<span class="kept">Kept</span>':"Sealed, still waiting"}</div><b>${esc(e.title)}</b>${e.x?.post?`<div>${btn("Open",async()=>sheet(await card(e.x.post)),"btn alt")}</div>`:""}</div>`).join("");
+  const show=(m,d)=>async()=>{calMonth=m;calDay=d;await redo();};
+  if(calMonth===null){
+    const step=n=>async()=>{calYear+=n;await redo();};
+    const months=MONTHS.map((name,m)=>{
+      let cells='<i class="none"></i>'.repeat(offset(m));
+      for(let d=1;d<=length(m);d++)cells+=`<i class="${colour(on(m,d))}"></i>`;
+      const count=inYear.filter(e=>e.d.getMonth()===m);
+      return btn(`${name}<span>${cells}</span>`,show(m,null),"",`${name}: ${count.filter(e=>e.kept).length} kept, ${count.filter(e=>!e.kept).length} waiting`);
+    }).join("");
+    return `<div class="calhead">${btn("‹",step(-1),"","Previous year")}<b>${calYear}</b>${btn("›",step(1),"","Next year")}</div>
+      <p class="mute center">Green is kept, gold is still waiting. Tap a month.</p><div class="cal">${months}</div>`;
+  }
+  const m=calMonth, turn=n=>async()=>{const t=new Date(calYear,m+n,1);calYear=t.getFullYear();calMonth=t.getMonth();calDay=null;await redo();};
+  let cells=["Mo","Tu","We","Th","Fr","Sa","Su"].map(d=>`<small>${d}</small>`).join("")+"<span></span>".repeat(offset(m));
+  for(let d=1;d<=length(m);d++){const list=on(m,d);cells+=btn(String(d),show(m,d),`${colour(list)}${calDay===d?" sel":""}`);}
+  const picked=calDay?on(m,calDay):inYear.filter(e=>e.d.getMonth()===m);
+  return `${btn("‹ All of "+calYear,show(null,null),"btn alt")}
+    <div class="calhead">${btn("‹",turn(-1),"","Previous month")}<b>${new Date(calYear,m,1).toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</b>${btn("›",turn(1),"","Next month")}</div>
+    <div class="month">${cells}</div>${rows(picked)||`<p class="mute center">Nothing ${calDay?"on this day":"this month"}.</p>`}`;
+}
+/* the year calendar, opened from the circle above + */
+async function openCalendar(){
+  const all=await api.list("goals"), posts=S.posts.filter(p=>p.user_id===my), goals=all.filter(g=>g.kept_at);
+  const items=goals.map(g=>({title:g.title,to:g.kept_at,post:posts.find(p=>p.goal_id===g.id)}))
+    .concat(posts.filter(p=>!goals.some(g=>g.id===p.goal_id)).map(p=>({title:p.title,to:p.done_at,post:p})));
+  const sealed=all.filter(g=>!g.kept_at&&g.status!=="let_go");
+  calYear=YEAR;calMonth=null;calDay=null;
+  const draw=async()=>{const top=$("box").scrollTop;page("",await calendar(items,sealed,draw));$("box").scrollTop=top;};
+  await draw();
+}
 const entry = (title,from,to,extra) => `<div class="card" style="margin-top:${sort==="long"?0:Math.min(days(from,to)*.5,70)}px"><div class="mute">Promised ${day(from)} → <span class="kept">Kept ${day(to)}</span></div><b>${esc(title)}</b><div class="mute">${span(days(from,to))}</div>${extra}</div>`;
 async function timeline(items){
   let h="",last;
@@ -1186,7 +1317,7 @@ async function profile(){
   const years=["All",...new Set(items.map(x=>new Date(x.to).getFullYear()))];
   const shown=items.filter(x=>year==="All"||new Date(x.to).getFullYear()===year);
   const waiting=year==="All"&&sealed.length?`<h2>Waiting</h2><div class="sealedline">${sealed.map(g=>`<div class="card"><div class="mute">${svg("lock").replace("<svg",'<svg style="width:14px;height:14px;display:inline-block;vertical-align:-2px"')} Sealed, only you · ${days(g.created_at,new Date())?plural(days(g.created_at,new Date()),"day"):"today"}</div>${esc(g.title)}</div>`).join("")}</div>`:"";
-  return head(btn(svg("menu"),settings,"","Settings"))+`<div class="pad"><div class="row" style="margin-top:14px;gap:16px">${btn(await avatar(me,"big"),()=>storiesOf(my).length?view(storiesOf(my),0):addStory(),"ring "+(storiesOf(my).length?"new":""),"Your story")}
+  return head("",btn(svg("menu"),settings,"","Settings"))+`<div class="pad"><div class="row" style="margin-top:14px;gap:16px">${btn(await avatar(me,"big"),()=>storiesOf(my).length?view(storiesOf(my),0):addStory(),"ring "+(storiesOf(my).length?"new":""),"Your story")}
     <div class="grow"><span class="name">${esc(me.username)}</span><b>${items.filter(x=>new Date(x.to).getFullYear()===YEAR).length}</b> kept · <b>${S.friends.length}</b> friend${S.friends.length===1?"":"s"}</div></div>
     ${me.bio?`<div style="margin-top:8px">${esc(me.bio)}</div>`:""}${me.hobbies?`<div class="mute">${esc(me.hobbies)}</div>`:""}
     ${songPill(me.song)}${me.affirmation?`<div class="card">${esc(me.affirmation)}</div>`:""}
@@ -1249,7 +1380,6 @@ function about(){
     <p><a href="privacy.html" style="color:var(--acc)">Privacy policy</a></p><p><a href="privacy.html#rules" style="color:var(--acc)">Community rules</a></p>${getButton()}`,settings);
 }
 
-$("add").innerHTML=`<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>`;$("add").addEventListener("click",()=>newGoal("Self"));
 run(async()=>{api=LIVE?live():practice();
   // any change makes the next screen load fresh data
   for(const k of ["add","set","del","complete","postVoice"]){const f=api[k].bind(api);api[k]=async(...a)=>{await f(...a);loadedAt=0;};}
